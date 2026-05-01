@@ -4,7 +4,7 @@ template: confusion_matrix
 enabled: true
 
 title: "Confusion matrix — highlight model (test split)"
-caption: "Row-normalized confusion matrix for the highlight model on the test split. Cells display percentage and raw counts; colorbar omitted (annotations carry the exact information)."
+caption: "Row-normalized confusion matrix for the highlight model on the test split. Cells display percentage and numerator/row denominator; colorbar omitted (annotations carry the exact information)."
 
 filter:
   split: test

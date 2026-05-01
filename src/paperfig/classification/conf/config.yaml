@@ -27,7 +27,7 @@ input:
 
 output:
   dir: outputs/classification
-  formats: ["pdf", "png", "svg"]   # publication: pdf primary, png preview, svg vector
+  formats: ["pdf", "png"]          # publication: pdf primary, png preview
   dpi: 600
   manifest_name: manifest.json
   report_name: report.md
@@ -36,6 +36,15 @@ output:
 report:
   title: "Classification figures"
   template: report.md.j2     # lives in classification/templates/
+  markdown:
+    image_width_px: 520      # keep report.md previews compact in VS Code/GitHub
+    image_width_percent: 72
+  pdf:
+    enabled: true
+    name: report.pdf
+    page_size: A4
+    image_max_width_in: 6.6
+    image_max_height_in: 4.4
 
 hydra:
   run:

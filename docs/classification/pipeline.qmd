@@ -4,7 +4,7 @@
 
 - **YAML 决定"画什么"**：`conf/figures/<id>.yaml` 描述每张图的标题、过滤、参数。
 - **绘图函数决定"怎么画"**：`plots/<type>.py` 接受 `DataFrame + 参数`，返回 `(fig, ax)` + metrics。
-- **Runner 负责"批量执行"**：装载配置、过滤数据、按类型分发、保存图片、写入 `manifest.json`、渲染 `report.md`。
+- **Runner 负责"批量执行"**：装载配置、过滤数据、按类型分发、保存图片、写入 `manifest.json`、渲染 `report.md` 与 `report.pdf`。
 - **`manifest.json` 记录"生成了什么"**；**`report.md` 集中查看结果**。
 
 ## 目录结构
@@ -74,9 +74,9 @@ plot:                         # 透传给绘图函数；与模板深度合并
 2. 通过 `io.load_predictions` 读取 CSV/Parquet，转换为标准化 DataFrame。
 3. 从 `figure_set.figures` 取 figure id 列表。
 4. 依次：加载该 figure 的 YAML（与 template 合并）→ 过滤 DataFrame →
-   通过注册表分发到对应 plot 函数 → 保存为 PNG/PDF/SVG → 记录 metrics。
+  通过注册表分发到对应 plot 函数 → 保存为 PDF/PNG → 记录 metrics。
 5. 写入 `manifest.json`（成功 + 失败 + 跳过都记录，附 traceback）。
-6. 调用 `report.py` 用 Jinja2 模板渲染 `report.md`。
+6. 调用 `report.py` 用 Jinja2 模板渲染 `report.md`，并生成紧凑交付版 `report.pdf`。
 
 ## 设计约束（hard rules）
 

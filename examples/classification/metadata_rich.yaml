@@ -1,0 +1,9 @@
+task_type: binary
+n_classes: 2
+class_names:
+  - Stable
+  - Unstable
+positive_class: 1
+default_threshold: 0.5
+dataset_name: rich_plaque_demo
+notes: Rich standard-schema demo covering optional imaging fields, multiple models, datasets, splits, and folds.

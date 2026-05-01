@@ -4,7 +4,7 @@ template: decision_curve
 enabled: true
 
 title: "Decision curves across models (test split)"
-caption: "Net benefit vs threshold probability for each model, with treat-all and treat-none baselines."
+caption: "Net benefit vs clinically relevant threshold probability for each model, with 95% confidence bands and restrained treat-all/treat-none baselines."
 
 filter:
   split: test

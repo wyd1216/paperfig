@@ -1,63 +1,227 @@
-# 已支持的图类型
+# 分类作图类型与常用参数
 
 所有 plot type 通过 `paperfig.classification.registry` 注册。运行
 `paperfig classification list-plots` 可查看当前注册表内容。
 
+分类作图采用三层配置：
+
+1. 全局配置：`src/paperfig/classification/conf/config.yaml`，控制输入、输出目录、默认输出格式、DPI、报告文件名。
+2. 图形模板：`src/paperfig/classification/conf/figure_templates/*.yaml`，定义某类图的默认参数。
+3. 单图配置：`src/paperfig/classification/conf/figures/*.yaml`，覆盖模板参数、设置过滤条件、报告分区和输出文件名。
+
+命令行可以覆盖任意 Hydra 字段，例如：
+
+```bash
+paperfig classification generate \
+  input.predictions=examples/classification/predictions_rich.csv \
+  input.metadata=examples/classification/metadata_rich.yaml \
+  output.dir=outputs/classification_rich \
+  output.formats='[pdf,png]' \
+  highlight_group=Ensemble
+```
+
+## 全局输出与字体
+
+默认图像只生成 `pdf` 与 `png`：`pdf` 用于论文排版，`png` 用于预览或汇报。不再默认生成 `svg`。报告默认同时生成 `report.md` 与交付版 `report.pdf`。
+
+常用全局参数：
+
+| 参数 | 默认值 | 何时修改 |
+|---|---:|---|
+| `output.formats` | `["pdf", "png"]` | 需要只预览时可设为 `["png"]`；投稿通常保留 `["pdf", "png"]` |
+| `output.dpi` | `600` | 线图和热图建议 600；快速调试可临时降到 200 |
+| `style.font.size_base` | `8` | 坐标轴标签；单栏论文图通常 8-9 pt |
+| `style.font.size_tick` | `7` | 刻度与图例；单栏论文图通常 7-8 pt |
+| `style.font.size_title` | `9` | 仅用于需要标题的图；默认报告标题不画进图内 |
+| `style.figure.default_width` | `single` | 可选 `single`、`1_5`、`double`，对应常见期刊栏宽 |
+| `style.figure.aspect_ratio` | `0.75` | 图太扁或太高时调整，高度 = 宽度 × 该值 |
+| `report.markdown.image_width_px` | `520` | 控制 `report.md` 中预览图的最大显示宽度 |
+| `report.pdf.enabled` | `true` | 是否生成客户交付风格的 `report.pdf` |
+| `report.pdf.image_max_width_in` | `6.6` | PDF 报告中单张图片的最大宽度 |
+| `report.pdf.image_max_height_in` | `4.4` | PDF 报告中单张图片的最大高度 |
+
+建议优先通过 `style/paper.yaml` 统一字体，而不是在每张图里单独改字号。单张图只在图例过长、热图单元格拥挤等情况下覆盖 `legend_fontsize`、`cell_fontsize` 或 `tick_fontsize`。
+
 ## ROC 曲线（`type: roc`）
 
-二分类 ROC 曲线，支持按任意列分组（如 `model_name`、`split`）。
+二分类 ROC 曲线，支持按任意列分组，如 `model_name`、`split`、`dataset_name`。
 
 - 横轴：`1 − Specificity`（False Positive Rate）
 - 纵轴：`Sensitivity`（True Positive Rate）
 - 对角虚线为 chance level
-- 图例格式：`name: AUC 0.912 (95% CI 0.873–0.946)`，无 CI 时省略括号
-- 默认按 AUC 降序排序，并将曲线数限制到 `max_curves`（默认 5）以保持可读性
-- 95% CI 通过自助法（bootstrap）估算，控制项：`show_ci`、`ci_n_bootstrap`、
-  `ci_level`、`ci_random_state`
+- 图例可显示 `AUC` 与 bootstrap 95% CI
+- 当 AUC/CI 图例文字过长时，`legend_mode: auto` 会自动把图例移到坐标轴外；默认放在图上方，并只显示模型名，完整 AUC/CI 保留在 report 表格中
 
-关键参数（见 `figure_templates/roc.yaml`）：
+常用参数：
 
-| 参数            | 默认值       | 说明                              |
-|-----------------|--------------|-----------------------------------|
-| `group_col`     | `model_name` | 分组列；为空时画单条曲线           |
-| `show_ci`       | `false`      | 是否计算并显示 AUC 的 95% CI       |
-| `ci_n_bootstrap`| `1000`       | bootstrap 次数                    |
-| `max_curves`    | `5`          | 单图最多绘制曲线数                 |
-| `sort_by_auc`   | `true`       | 按 AUC 降序排序图例                |
+| 参数 | 默认值 | 说明 |
+|---|---:|---|
+| `group_col` | `model_name` | 分组列；设为 `null` 时画单条曲线 |
+| `positive_class` | `null` | 正类索引；`null` 时读取 `metadata.positive_class` |
+| `show_ci` | `false` | 是否计算 AUC bootstrap 95% CI |
+| `ci_n_bootstrap` | `1000` | bootstrap 次数；调试时可降到 200-500 |
+| `max_curves` | `5` | 单图最多绘制曲线数，避免图例拥挤 |
+| `sort_by_auc` | `true` | 按 AUC 降序排序曲线 |
+| `legend_mode` | `auto` | `auto`、`inside`、`outside`、`short`、`none` |
+| `legend_label_form` | `short` | `short` 只显示模型名；`full` 在图例中显示 AUC/CI |
+| `legend_label_max_chars` | `38` | `auto` 模式下，完整图例超过该长度时移到图外 |
+| `legend_outside_position` | `top` | 外置图例位置，可选 `top`、`bottom`、`right` |
+| `legend_ncol` | `2` | 外置图例列数 |
+| `legend_fontsize` | `null` | 图例字号；`null` 使用全局 tick 字号 |
 
-## Precision–Recall 曲线（`type: pr_curve`）
+图例仍过长时，优先使用：
 
-- 横轴：Recall；纵轴：Precision
-- 图例显示 Average Precision (`AP`)
-- 默认绘制正类先验作为水平基线（`show_baseline`）
+```yaml
+plot:
+  legend_mode: outside
+  legend_outside_position: top
+  legend_label_form: short
+  legend_fontsize: 6.5
+```
+
+## Precision-Recall 曲线（`type: pr_curve`）
+
+PR 曲线使用 step plot，符合阈值扫描产生的阶梯结构。虚线 baseline 标注为 `Positive prevalence`，即正类患病率/阳性比例。
+
+默认 y 轴根据当前 PR 曲线和 positive prevalence 动态设置：上界通常保持在 `1.0` 或 `1.02`，下界由最小 precision 与 baseline 共同决定，并加入边距。这样可以聚焦可解释区域，同时不会忽略 baseline。
+
+常用参数：
+
+| 参数 | 默认值 | 说明 |
+|---|---:|---|
+| `group_col` | `model_name` | 分组列 |
+| `show_baseline` | `true` | 显示 positive prevalence 水平虚线 |
+| `step_where` | `post` | Matplotlib step plot 的阶梯方式 |
+| `max_curves` | `5` | 单图最多曲线数 |
+| `legend_loc` | `lower center` | 图例位置；默认配合 `legend_bbox_to_anchor` 放到图外上方 |
+| `legend_bbox_to_anchor` | `[0.5, 1.02]` | 图例锚点；设为 `null` 可回到图内 |
+| `legend_ncol` | `1` | 图例列数；多模型时可设为 2 |
+| `y_min` / `y_max` | `null` | 手动固定 y 轴；`null` 为动态 |
+| `y_margin_fraction` | `0.08` | 动态 y 轴边距比例 |
+| `y_min_floor` | `0.0` | 动态下界最低值 |
+| `y_min_ceiling` | `0.95` | 防止动态下界过高造成过度裁剪 |
+| `show_inset` | `false` | 需要兼顾完整性与细节时，可添加 zoom inset |
+| `equal_aspect` | `false` | 通常保持关闭，避免动态 y 轴时图面被压扁 |
+
+若期刊要求完整 0-1 y 轴，但又希望展示高 precision 区域细节，可使用 full-scale + inset：
+
+```yaml
+plot:
+  y_min: 0.0
+  y_max: 1.02
+  show_inset: true
+  inset_xlim_min: 0.70
+```
 
 ## 混淆矩阵（`type: confusion_matrix`）
 
-- 支持 `normalize ∈ {null, "true", "pred", "all"}`
-- 使用类别名（来自 `metadata.class_names`）作为坐标轴标签
-- 支持单元格内数值标注（`annot=true`，`annot_fmt` 可控）
-- 图形为正方形，颜色条紧贴图右侧
+默认用于论文主文的二分类混淆矩阵：按真实类别逐行归一化（row-normalized by true class），并在图内用小字标明归一化方式。
+
+每个单元格显示：
+
+```text
+81.1%
+43/53
+```
+
+其中 `43/53` 表示该真实类别行内的分子/分母。颜色范围固定为 `vmin=0, vmax=1`；不显示 colorbar；默认不绘制单元格分隔线；文字颜色根据背景明暗自动切换。类别名默认使用 title case，例如 `stable` / `unstable` 显示为 `Stable` / `Unstable`。
+
+常用参数：
+
+| 参数 | 默认值 | 说明 |
+|---|---:|---|
+| `normalize` | `"true"` | `"true"` 为按真实类别逐行归一化；还支持 `"pred"`、`"all"`、`null` |
+| `show_raw_counts` | `true` | 归一化时显示 `分子/分母` |
+| `show_colorbar` | `false` | 论文主文建议关闭，避免重复编码 |
+| `class_name_case` | `title` | 类别名大小写风格；二分类建议 `Stable` / `Unstable` |
+| `normalization_note` | `true` | 在图内标注归一化方式 |
+| `cell_fontsize` | `null` | 单元格文字字号；二分类一般 7 pt 左右 |
+| `separator_linewidth` | `0.0` | 单元格分隔线宽度；默认关闭 |
+| `vmin` / `vmax` | `0.0` / `1.0` | 归一化热图固定颜色范围 |
+
+如果单元格文字拥挤，可在单图配置中调小：
+
+```yaml
+plot:
+  cell_fontsize: 6.5
+  tick_fontsize: 7
+```
+
+## Decision Curve Analysis（`type: decision_curve`）
+
+DCA 展示 net benefit 随 threshold probability 的变化。默认显示模型曲线、95% CI 阴影带、`Treat all` 与 `Treat none` 基线。基线使用更浅、更细的样式，避免抢占模型曲线。
+
+默认 threshold probability 范围为 `0.05-0.80`，用于避免高阈值处 `Treat all` 的极端负值主导坐标轴。y 轴由模型曲线、CI、`Treat none=0`、以及临床上仍有解释价值的 `Treat all` 区间动态决定；极端负值不会撑大坐标轴，但关键交点附近的数值会纳入范围计算。
+
+常用参数：
+
+| 参数 | 默认值 | 说明 |
+|---|---:|---|
+| `threshold_min` / `threshold_max` | `0.05` / `0.80` | 临床相关阈值范围；应按具体任务调整 |
+| `n_steps` | `96` | threshold 网格数量 |
+| `show_ci` | `true` | 显示 bootstrap 95% CI 阴影带 |
+| `ci_n_bootstrap` | `500` | DCA bootstrap 次数 |
+| `ci_alpha` | `0.12` | CI 阴影透明度 |
+| `baseline_alpha` | `0.55` | Treat all / Treat none 弱化程度 |
+| `legend_loc` | `lower center` | 图例位置；默认配合 `legend_bbox_to_anchor` 放到图外上方 |
+| `legend_bbox_to_anchor` | `[0.5, 1.02]` | 图例锚点；设为 `null` 可回到图内 |
+| `legend_ncol` | `2` | 图例列数 |
+| `y_min` / `y_max` | `null` / `1.0` | 默认动态下限、固定上限 1.0 |
+| `y_min_baseline_floor` | `-0.02` | 低于该值的 Treat all 负尾部不参与动态 y 轴下界 |
+| `show_benefit_shading` | `false` | 可选受益区域阴影，不默认开启 |
+| `benefit_shading_group` | `null` | 多模型图中指定哪条模型曲线可加受益区域阴影 |
+| `benefit_shading_with_ci` | `false` | 已有 CI 阴影时默认不叠加受益区域，避免视觉拥挤 |
+| `benefit_shading_threshold_min/max` | `null` | 只在临床相关阈值区间内填充受益区域 |
+
+受益区域阴影的严格定义为：
+
+```text
+Model > max(Treat all, Treat none)
+```
+
+填充区域只位于模型曲线和 `max(Treat all, Treat none)` 之间。它是辅助强调，不是必须元素；多模型图、已有 CI 阴影、或高阈值频繁交叉时建议保持关闭。
+
+单模型且想展示受益区域时：
+
+```yaml
+plot:
+  show_benefit_shading: true
+  benefit_shading_threshold_min: 0.10
+  benefit_shading_threshold_max: 0.60
+  benefit_shading_with_ci: false
+```
+
+若必须与 CI 同时展示，建议降低透明度并只用于一条主模型：
+
+```yaml
+plot:
+  show_benefit_shading: true
+  benefit_shading_group: Ensemble
+  benefit_shading_with_ci: true
+  benefit_shading_alpha: 0.06
+```
 
 ## 校准曲线（`type: calibration`）
 
-- 横轴：Mean predicted probability；纵轴：Fraction of positives
-- 支持 `strategy ∈ {"uniform", "quantile"}`，`n_bins` 默认 10
-- 图例显示 Brier 分数（`show_brier`）
+- 横轴：Mean predicted probability
+- 纵轴：Fraction of positives
 - 对角线为完美校准参考线
+- 图例可显示 Brier 分数
+
+常用参数：`group_col`、`n_bins`、`strategy`、`show_brier`、`legend_loc`。
 
 ## 指标条形图（`type: metric_barplot`）
 
-跨组比较多个标量指标的条形图，常用于跨 split / 跨模型对比。
+跨组比较多个标量指标，常用于跨 split 或跨模型对比。
 
-- 默认指标：`accuracy`、`balanced_accuracy`、`f1`（正类）、`roc_auc`
-- 还支持：`precision`、`recall`
-- 图例置于绘图区域上方，避免遮挡条形
+默认指标：`accuracy`、`balanced_accuracy`、`f1`、`roc_auc`。还支持 `precision`、`recall`。
+
+常用参数：`group_col`、`metrics`、`show_values`、`ylim`、`ylabel`。
 
 ## 设计原则回顾
 
 - 每个 plot 模块独立、可测试，互不依赖。
-- 所有 plot 函数遵循统一签名
-  `plot(df, plot_cfg, *, style, metadata, ax=None) -> PlotResult`。
-- 没有任何 plot 函数直接读取数据文件或写入图像；保存由
-  `paperfig.classification.utils.save_figure` 在 runner 中统一处理。
-- 不在 plot 函数中绘制 in-figure title；标题与图注由 `report.md` 提供。
+- 所有 plot 函数遵循统一签名：`plot(df, plot_cfg, *, style, metadata, ax=None) -> PlotResult`。
+- plot 函数不读取数据文件、不写出图像；保存由 runner 统一处理。
+- 不在 plot 函数中绘制大标题；标题与图注由 `report.md` 提供。
+- 单图只表达一个比较维度，例如“按模型比较”或“按数据集比较”，避免一个图同时编码过多信息。

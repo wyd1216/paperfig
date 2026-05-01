@@ -23,8 +23,8 @@ src/paperfig/classification/conf/
 | `validate`        | 校验预测文件是否符合标准 schema         |
 | `info`            | 展示预测文件的快速摘要                  |
 | `list-plots`      | 列出注册表中已有的 plot type            |
-| `generate`        | 生成全部图片 + `manifest.json` + `report.md` |
-| `report`          | 仅根据已有 `manifest.json` 重新渲染报告 |
+| `generate`        | 生成全部图片 + `manifest.json` + `report.md` + `report.pdf` |
+| `report`          | 根据已有 `manifest.json` 重新渲染报告 |
 
 ## 常用调用
 
@@ -37,7 +37,7 @@ paperfig classification validate \
 # 查看合成配置
 paperfig classification show-config
 
-# 一键生成全部图 + report
+# 一键生成全部图 + Markdown/PDF report
 paperfig classification generate
 
 # 切换 figure_set
@@ -48,8 +48,11 @@ paperfig classification generate \
     -p path/to/predictions.parquet \
     -m path/to/metadata.yaml
 
-# 仅重渲染 report.md
+# 重新渲染 report.md 和 report.pdf
 paperfig classification report -M outputs/classification/manifest.json
+
+# 仅重渲染 report.md
+paperfig classification report -M outputs/classification/manifest.json --no-pdf
 ```
 
 ## Hydra 覆盖
@@ -60,7 +63,7 @@ paperfig classification report -M outputs/classification/manifest.json
 paperfig classification generate \
     input.predictions=path/to/predictions.parquet \
     input.allow_legacy=false \
-    output.formats='[pdf,svg]' \
+    output.formats='[pdf,png]' \
     output.dpi=900
 ```
 

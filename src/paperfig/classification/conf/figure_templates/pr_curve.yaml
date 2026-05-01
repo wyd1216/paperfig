@@ -5,7 +5,18 @@ plot:
   positive_class: null
   show_baseline: true        # horizontal line at positive prevalence
   max_curves: 5
-  legend_loc: "lower left"
+  step_where: post
+  legend_loc: "lower center"
+  legend_bbox_to_anchor: [0.5, 1.02]
+  legend_ncol: 1
+  legend_fontsize: null
+  y_min: null                # null = dynamic lower bound from curves + prevalence
+  y_max: null                # null = usually 1.0/1.02
+  y_margin_fraction: 0.08
+  y_min_floor: 0.0
+  y_min_ceiling: 0.95
+  show_inset: false          # optional full-scale + zoom workflow for dense PR figures
+  equal_aspect: false
   xlabel: "Recall"
   ylabel: "Precision"
   linewidth: 1.4

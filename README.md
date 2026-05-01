@@ -45,7 +45,7 @@ cd docs && quarto render --to pdf       # requires a TeX installation
 
 ## Classification quick start
 
-End-to-end: load standard-schema predictions + metadata, render an opinionated set of publication figures, write `manifest.json` and a sectioned `report.md`.
+End-to-end: load standard-schema predictions + metadata, render an opinionated set of publication figures, write `manifest.json`, a sectioned `report.md`, and a compact client-facing `report.pdf`.
 
 ```bash
 # 1. validate the data file against the standard schema
@@ -80,7 +80,7 @@ Any field in `src/paperfig/classification/conf/config.yaml` can be overridden th
 | `input.predictions=...` | Path to the predictions parquet/csv (standard schema). |
 | `input.metadata=...` | Path to the metadata YAML/JSON (or `null` to skip). |
 | `output.dir=...` | Output root (figures + manifest + report go here). |
-| `output.formats=[png,pdf]` | Override the per-figure format list. |
+| `output.formats=[png,pdf]` | Override the per-figure format list. SVG is supported only when explicitly requested. |
 | `output.dpi=200` | Raster DPI for `.png` (vector formats unaffected). |
 | `figure_set@figure_set=default` | Switch to a different figure set under `conf/figure_sets/`. |
 | `highlight_group=ensemble` | Pick the primary model. `null` = first sorted `model_name`. |
@@ -91,11 +91,22 @@ Any field in `src/paperfig/classification/conf/config.yaml` can be overridden th
 ```
 outputs/classification/
 ├── figures/
-│   ├── main_roc_models_test.{png,pdf,svg}
-│   ├── main_pr_models_test.{png,pdf,svg}
+│   ├── main_roc_models_test.{png,pdf}
+│   ├── main_pr_models_test.{png,pdf}
 │   ├── ...
 ├── manifest.json     # machine-readable record of every figure + its metrics
-└── report.md         # human-readable Markdown report grouped by section
+├── report.md         # human-readable Markdown report grouped by section
+└── report.pdf        # compact client-facing PDF report
+```
+
+For a richer schema demo that includes optional imaging fields, multiple models,
+datasets, splits, and folds, use:
+
+```bash
+uv run paperfig classification generate \
+  input.predictions=examples/classification/predictions_rich.csv \
+  input.metadata=examples/classification/metadata_rich.yaml \
+  output.dir=outputs/classification_rich
 ```
 
 ### The default figure set

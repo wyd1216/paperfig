@@ -4,7 +4,15 @@ plot:
   normalize: "true"          # one of: null, "true", "pred", "all"
   cmap: "Blues"
   annot: true
-  show_raw_counts: true      # display "(n)" under percentage when normalized
+  show_raw_counts: true      # display "n/denominator" under percentage when normalized
+  class_name_case: title     # e.g. stable/unstable -> Stable/Unstable
+  normalization_note: true
+  normalization_note_text: null
+  cell_fontsize: null
+  tick_fontsize: null
+  separator_linewidth: 0.0
+  vmin: 0.0
+  vmax: 1.0
   xlabel: "Predicted label"
   ylabel: "True label"
   # show_colorbar: null      # null = auto: false for normal annotated CM,

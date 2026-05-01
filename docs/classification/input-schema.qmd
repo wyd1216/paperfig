@@ -93,6 +93,14 @@ prob_n
 threshold
 ```
 
+仓库还提供了一个覆盖更多可选字段的示例：
+
+- `examples/classification/predictions_rich.csv`
+- `examples/classification/metadata_rich.yaml`
+
+该示例包含 `patient_id`、`study_id`、`image_id`、`center_id`、`modality`、多个
+`model_name`、多个 `dataset_name`、多个 `split` 与多个 `fold`，适合用来测试默认图集中的分组、过滤与条件跳过逻辑。
+
 ## 旧字段兼容
 
 为方便从既有项目迁移，加载器在 `allow_legacy=True`（默认）下会自动重命名

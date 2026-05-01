@@ -12,7 +12,7 @@
 ### {{ f.title or f.id }}
 
 {% if f.output_files.png %}
-![{{ f.title or f.id }}]({{ f.output_files.png }})
+<img src="{{ f.output_files.png }}" alt="{{ f.title or f.id }}" style="max-width: {{ report_options.markdown_image_width_px }}px; width: {{ report_options.markdown_image_width_percent }}%; height: auto;">
 {% endif %}
 
 {% if f.caption %}*{{ f.caption }}*{% endif %}

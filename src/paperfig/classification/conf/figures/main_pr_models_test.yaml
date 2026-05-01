@@ -4,7 +4,7 @@ template: pr_curve
 enabled: true
 
 title: "Precision–Recall across models (test split)"
-caption: "Precision–Recall curves on the test split, grouped by model. The dashed horizontal line marks positive-class prevalence."
+caption: "Step Precision–Recall curves on the test split, grouped by model. The dashed horizontal line marks positive prevalence."
 
 filter:
   split: test

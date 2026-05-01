@@ -150,10 +150,13 @@ def generate(
 def report(
     manifest: Path = typer.Option(..., "--manifest", "-M", help="Path to manifest.json."),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
+    pdf: bool = typer.Option(True, "--pdf/--no-pdf", help="Also render a compact PDF report."),
 ) -> None:
-    """Re-render report.md from an existing manifest.json."""
-    out = render_report_from_file(manifest, output)
+    """Re-render report.md, and optionally report.pdf, from an existing manifest.json."""
+    out = render_report_from_file(manifest, output, render_pdf=pdf)
     typer.echo(f"wrote {out}")
+    if pdf:
+        typer.echo(f"wrote {out.with_suffix('.pdf')}")
 
 
 if __name__ == "__main__":

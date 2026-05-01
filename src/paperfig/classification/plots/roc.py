@@ -77,7 +77,13 @@ def _full_label(name: str, auc_value: float, ci: tuple[float, float] | None) -> 
     return base
 
 
-def _resolve_legend_mode(mode: str, n_curves: int) -> tuple[str, str]:
+def _resolve_legend_mode(
+    mode: str,
+    n_curves: int,
+    *,
+    full_labels: list[str] | None = None,
+    max_inside_chars: int = 38,
+) -> tuple[str, str]:
     """Return ``(placement, label_form)``.
 
     placement ∈ {"inside", "outside", "none"}; label_form ∈ {"full", "short"}.
@@ -96,11 +102,25 @@ def _resolve_legend_mode(mode: str, n_curves: int) -> tuple[str, str]:
         return ("outside", "full")
     if mode == "inside":
         return ("inside", "full")
+    longest_label = max((len(label) for label in (full_labels or [])), default=0)
+    has_long_label = longest_label > max_inside_chars
     if n_curves <= 3:
+        if has_long_label:
+            return ("outside", "full")
         return ("inside", "full")
     if n_curves <= 5:
         return ("outside", "full")
     return ("inside", "short")
+
+
+def _legend_bbox(value) -> tuple[float, ...] | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped or stripped.lower() == "null":
+            return None
+    return tuple(float(v) for v in value)
 
 
 @register("roc")
@@ -124,6 +144,11 @@ def plot_roc(
     legend_mode: str = str(plot_cfg.get("legend_mode", "auto"))
     legend_loc: str = str(plot_cfg.get("legend_loc", "lower right"))
     legend_fontsize = plot_cfg.get("legend_fontsize")
+    legend_label_max_chars: int = int(plot_cfg.get("legend_label_max_chars", 38))
+    legend_label_form_override = plot_cfg.get("legend_label_form")
+    legend_outside_position: str = str(plot_cfg.get("legend_outside_position", "top"))
+    legend_bbox_to_anchor = _legend_bbox(plot_cfg.get("legend_bbox_to_anchor"))
+    legend_ncol = plot_cfg.get("legend_ncol")
     xlabel: str = str(plot_cfg.get("xlabel", "1 \u2212 Specificity"))
     ylabel: str = str(plot_cfg.get("ylabel", "Sensitivity"))
     highlight_group = plot_cfg.get("highlight_group")
@@ -170,8 +195,20 @@ def plot_roc(
             len(plotted),
         )
 
-    # 3) decide legend handling
-    placement, label_form = _resolve_legend_mode(legend_mode, len(plotted))
+    for c in plotted:
+        c["short_label"] = _short_label(c["label"])
+        c["full_label"] = _full_label(c["label"], c["auc"], c["ci"])
+
+    # 3) decide legend handling. Long AUC/CI labels are moved outside so they
+    # do not spill beyond the plotting axes.
+    placement, label_form = _resolve_legend_mode(
+        legend_mode,
+        len(plotted),
+        full_labels=[c["full_label"] for c in plotted],
+        max_inside_chars=legend_label_max_chars,
+    )
+    if legend_label_form_override in ("full", "short"):
+        label_form = str(legend_label_form_override)
 
     # 4) colors
     color_map = assign_group_colors(
@@ -184,8 +221,6 @@ def plot_roc(
     for c in plotted:
         color = color_map.get(c["label"]) or color_map.get("")
         lw = linewidth_for(c["label"], highlight_group)
-        c["short_label"] = _short_label(c["label"])
-        c["full_label"] = _full_label(c["label"], c["auc"], c["ci"])
         legend_text = c["full_label"] if label_form == "full" else c["short_label"]
         ax.plot(c["fpr"], c["tpr"], color=color, linewidth=lw, label=legend_text)
 
@@ -203,12 +238,23 @@ def plot_roc(
         if legend_fontsize is not None:
             legend_kwargs["fontsize"] = legend_fontsize
         if placement == "outside":
-            ax.legend(
-                loc="center left",
-                bbox_to_anchor=(1.02, 0.5),
-                borderaxespad=0.0,
-                **legend_kwargs,
-            )
+            position = legend_outside_position.lower()
+            if legend_bbox_to_anchor is not None:
+                loc = legend_loc
+                bbox = legend_bbox_to_anchor
+            elif position == "bottom":
+                loc = "upper center"
+                bbox = (0.5, -0.16)
+            elif position == "right":
+                loc = "center left"
+                bbox = (1.02, 0.5)
+            else:
+                loc = "lower center"
+                bbox = (0.5, 1.02)
+            if legend_ncol is not None:
+                legend_kwargs["ncol"] = int(legend_ncol)
+            ax.legend(loc=loc, bbox_to_anchor=bbox, borderaxespad=0.0, **legend_kwargs)
+            fig.tight_layout()
         else:
             ax.legend(loc=legend_loc, **legend_kwargs)
 
@@ -218,6 +264,7 @@ def plot_roc(
         "legend_mode": legend_mode,
         "legend_placement": placement,
         "legend_label_form": label_form,
+        "legend_outside_position": legend_outside_position if placement == "outside" else None,
         "curves": [
             {
                 "label": c["label"],

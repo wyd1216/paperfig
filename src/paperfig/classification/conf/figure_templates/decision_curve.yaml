@@ -3,10 +3,31 @@ type: decision_curve
 plot:
   group_col: model_name
   positive_class: null
-  threshold_min: 0.0
-  threshold_max: 0.95
+  threshold_min: 0.05       # clinically relevant display range; override per study
+  threshold_max: 0.80
   n_steps: 96
   show_baselines: true
-  legend_loc: "upper right"
+  baseline_alpha: 0.55
+  show_ci: true
+  ci_n_bootstrap: 500
+  ci_level: 0.95
+  ci_random_state: 0
+  ci_alpha: 0.12
+  y_min: null               # null = dynamic; ignores extreme negative Treat all tail
+  y_max: 1.0
+  y_margin_fraction: 0.10
+  y_min_baseline_floor: -0.02
+  y_min_span: 0.06
+  show_benefit_shading: false
+  benefit_shading_alpha: 0.10
+  benefit_shading_group: null
+  benefit_shading_with_ci: false
+  benefit_shading_threshold_min: null
+  benefit_shading_threshold_max: null
+  benefit_shading_max_segments: 2
+  legend_loc: "lower center"
+  legend_bbox_to_anchor: [0.5, 1.02]
+  legend_ncol: 2
+  legend_fontsize: null
   xlabel: "Threshold probability"
   ylabel: "Net benefit"

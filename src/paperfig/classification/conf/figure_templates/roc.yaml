@@ -11,7 +11,14 @@ plot:
   max_curves: 5              # cap legend entries to keep figure readable
   sort_by_auc: true
   show_chance_line: true
+  legend_mode: auto          # auto | inside | outside | short | none
+  legend_label_form: short   # short keeps the figure compact; full metrics stay in report
+  legend_label_max_chars: 38 # long AUC/CI labels move outside the axes in auto mode
+  legend_outside_position: top # top | bottom | right
+  legend_bbox_to_anchor: null
+  legend_ncol: 2
   legend_loc: "lower right"
+  legend_fontsize: null
   xlabel: "1 \u2212 Specificity"
   ylabel: "Sensitivity"
   linewidth: 1.4
