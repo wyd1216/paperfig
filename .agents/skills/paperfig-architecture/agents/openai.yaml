@@ -1,0 +1,4 @@
+interface:
+  display_name: "Paperfig Architecture"
+  short_description: "Project architecture conventions for paperfig"
+  default_prompt: "Use the paperfig architecture conventions for this project."
