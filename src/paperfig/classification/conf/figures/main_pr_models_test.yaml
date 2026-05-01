@@ -1,0 +1,20 @@
+id: main_pr_models_test
+type: pr_curve
+template: pr_curve
+enabled: true
+
+title: "Precision–Recall across models (test split)"
+caption: "Precision–Recall curves on the test split, grouped by model. The dashed horizontal line marks positive-class prevalence."
+
+filter:
+  split: test
+
+output: { name: main_pr_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Test Performance"
+
+plot:
+  group_col: model_name

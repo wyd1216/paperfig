@@ -1,0 +1,12 @@
+type: calibration
+
+plot:
+  group_col: model_name
+  positive_class: null
+  n_bins: 10
+  strategy: "quantile"       # "uniform" | "quantile"
+  show_brier: true
+  legend_loc: "upper left"
+  xlabel: "Mean predicted probability"
+  ylabel: "Fraction of positives"
+  linewidth: 1.4

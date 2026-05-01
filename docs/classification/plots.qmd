@@ -1,0 +1,63 @@
+# 已支持的图类型
+
+所有 plot type 通过 `paperfig.classification.registry` 注册。运行
+`paperfig classification list-plots` 可查看当前注册表内容。
+
+## ROC 曲线（`type: roc`）
+
+二分类 ROC 曲线，支持按任意列分组（如 `model_name`、`split`）。
+
+- 横轴：`1 − Specificity`（False Positive Rate）
+- 纵轴：`Sensitivity`（True Positive Rate）
+- 对角虚线为 chance level
+- 图例格式：`name: AUC 0.912 (95% CI 0.873–0.946)`，无 CI 时省略括号
+- 默认按 AUC 降序排序，并将曲线数限制到 `max_curves`（默认 5）以保持可读性
+- 95% CI 通过自助法（bootstrap）估算，控制项：`show_ci`、`ci_n_bootstrap`、
+  `ci_level`、`ci_random_state`
+
+关键参数（见 `figure_templates/roc.yaml`）：
+
+| 参数            | 默认值       | 说明                              |
+|-----------------|--------------|-----------------------------------|
+| `group_col`     | `model_name` | 分组列；为空时画单条曲线           |
+| `show_ci`       | `false`      | 是否计算并显示 AUC 的 95% CI       |
+| `ci_n_bootstrap`| `1000`       | bootstrap 次数                    |
+| `max_curves`    | `5`          | 单图最多绘制曲线数                 |
+| `sort_by_auc`   | `true`       | 按 AUC 降序排序图例                |
+
+## Precision–Recall 曲线（`type: pr_curve`）
+
+- 横轴：Recall；纵轴：Precision
+- 图例显示 Average Precision (`AP`)
+- 默认绘制正类先验作为水平基线（`show_baseline`）
+
+## 混淆矩阵（`type: confusion_matrix`）
+
+- 支持 `normalize ∈ {null, "true", "pred", "all"}`
+- 使用类别名（来自 `metadata.class_names`）作为坐标轴标签
+- 支持单元格内数值标注（`annot=true`，`annot_fmt` 可控）
+- 图形为正方形，颜色条紧贴图右侧
+
+## 校准曲线（`type: calibration`）
+
+- 横轴：Mean predicted probability；纵轴：Fraction of positives
+- 支持 `strategy ∈ {"uniform", "quantile"}`，`n_bins` 默认 10
+- 图例显示 Brier 分数（`show_brier`）
+- 对角线为完美校准参考线
+
+## 指标条形图（`type: metric_barplot`）
+
+跨组比较多个标量指标的条形图，常用于跨 split / 跨模型对比。
+
+- 默认指标：`accuracy`、`balanced_accuracy`、`f1`（正类）、`roc_auc`
+- 还支持：`precision`、`recall`
+- 图例置于绘图区域上方，避免遮挡条形
+
+## 设计原则回顾
+
+- 每个 plot 模块独立、可测试，互不依赖。
+- 所有 plot 函数遵循统一签名
+  `plot(df, plot_cfg, *, style, metadata, ax=None) -> PlotResult`。
+- 没有任何 plot 函数直接读取数据文件或写入图像；保存由
+  `paperfig.classification.utils.save_figure` 在 runner 中统一处理。
+- 不在 plot 函数中绘制 in-figure title；标题与图注由 `report.md` 提供。

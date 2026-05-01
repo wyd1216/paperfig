@@ -1,0 +1,10 @@
+task_type: binary
+n_classes: 2
+class_names:
+- stable
+- unstable
+positive_class: 1
+default_threshold: 0.5
+dataset_name: plaque_2cls
+notes: Template generated from plaque-classification ensemble_v1_v2_2cls; legacy columns
+  mapped to the paperfig standard schema.

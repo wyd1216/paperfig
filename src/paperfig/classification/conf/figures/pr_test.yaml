@@ -1,0 +1,19 @@
+id: pr_test
+type: pr_curve
+template: pr_curve
+enabled: true
+
+title: "Precision\u2013Recall curve (test split)"
+caption: "Precision\u2013Recall curve on the test split. The dashed horizontal line marks the positive-class prevalence."
+
+filter:
+  split: test
+
+output:
+  name: pr_test
+
+report:
+  include: true
+  preview_format: png
+
+plot: {}

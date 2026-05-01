@@ -1,0 +1,63 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "paperfig 文档"
+  subtitle: "科研论文级图像生成工作流"
+  author: "paperfig 作者"
+  date: today
+  language: zh
+  search: true
+  repo-url: https://example.com/paperfig
+  chapters:
+    - index.qmd
+    - part: "概述"
+      chapters:
+        - overview/architecture.qmd
+        - overview/publication-quality.qmd
+    - part: "分类（Classification）"
+      chapters:
+        - classification/input-schema.qmd
+        - classification/pipeline.qmd
+        - classification/plots.qmd
+        - classification/cli.qmd
+    - part: "附录"
+      chapters:
+        - appendix/glossary.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    mainfont: "Noto Sans CJK SC, Source Han Sans SC, PingFang SC, Helvetica, Arial, sans-serif"
+    monofont: "JetBrains Mono, Source Code Pro, Menlo, Consolas, monospace"
+    fontsize: "1rem"
+    code-copy: true
+    code-overflow: wrap
+    toc: true
+    toc-depth: 3
+    number-sections: true
+  pdf:
+    documentclass: scrbook
+    papersize: a4
+    geometry:
+      - margin=2.4cm
+    # 使用 XeLaTeX + ctex；CJK 字体优先使用 macOS 自带字体，避免外部下载
+    pdf-engine: xelatex
+    include-in-header:
+      text: |
+        \usepackage{ctex}
+        \setCJKmainfont[BoldFont={Songti SC Bold},ItalicFont={Kaiti SC}]{Songti SC}
+        \setCJKsansfont[BoldFont={PingFang SC Semibold}]{PingFang SC}
+        \setCJKmonofont{PingFang SC}
+        \setmainfont{Times New Roman}
+        \setsansfont{Helvetica}
+        \setmonofont{Menlo}
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    colorlinks: true
+
+lang: zh

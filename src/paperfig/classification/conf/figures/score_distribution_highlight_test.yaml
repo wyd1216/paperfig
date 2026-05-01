@@ -1,0 +1,21 @@
+id: score_distribution_highlight_test
+type: score_distribution
+template: score_distribution
+enabled: true
+
+title: "Score distribution — highlight model (test split)"
+caption: "Histogram of predicted positive-class probability stratified by ground-truth label on the test split. Dotted line marks the default decision threshold."
+
+filter:
+  split: test
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: score_distribution_highlight_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Threshold Analysis"
+
+plot:
+  threshold: 0.5

@@ -1,0 +1,26 @@
+id: gen_metric_datasets
+type: metric_barplot
+template: metric_barplot
+enabled: true
+
+title: "Generalization metrics across datasets (highlight model)"
+caption: "Headline metrics of the highlight model on each available dataset."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  columns: [dataset_name]
+  min_unique:
+    dataset_name: 2
+
+output: { name: gen_metric_datasets }
+
+report:
+  include: true
+  preview_format: png
+  section: "Generalization Analysis"
+
+plot:
+  group_col: dataset_name
+  metrics: [accuracy, balanced_accuracy, f1, roc_auc]

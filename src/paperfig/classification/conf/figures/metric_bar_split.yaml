@@ -1,0 +1,20 @@
+id: metric_bar_split
+type: metric_barplot
+template: metric_barplot
+enabled: true
+
+title: "Headline metrics by split"
+caption: "Accuracy, balanced accuracy, F1 (positive class), and ROC AUC across data splits."
+
+filter: {}                   # use all rows
+
+output:
+  name: metric_bar_split
+
+report:
+  include: true
+  preview_format: png
+
+plot:
+  group_col: split
+  metrics: [accuracy, balanced_accuracy, f1, roc_auc]

@@ -1,0 +1,47 @@
+# Default opinionated figure set for publication-style classification reports.
+#
+# Sections (rendered as report.md headings):
+#   - Main Test Performance
+#   - Calibration and Clinical Utility
+#   - Threshold Analysis
+#   - Generalization Analysis        (skipped if dataset_name has <2 unique values)
+#   - Multiclass / Per-class Analysis (skipped if n_classes < 3)
+#   - Cross-validation Diagnostics    (skipped if fold has <2 unique values)
+#   - Split-wise Diagnostics for Highlight Model
+#
+# Each figure expresses ONE comparison dimension; non-default comparisons
+# require an explicit user-defined figure set.
+
+name: default
+figures:
+  # 1. Main test performance (model comparison on test split)
+  - main_roc_models_test
+  - main_pr_models_test
+  - main_metric_models_test
+  - main_confusion_matrix_highlight_test
+
+  # 2. Calibration and clinical utility (test split)
+  - calibration_models_test
+  - decision_curve_models_test
+
+  # 3. Threshold analysis (highlight model only, test split)
+  - score_distribution_highlight_test
+  - threshold_curve_highlight_test
+
+  # 4. Generalization analysis (highlight model across datasets)
+  - gen_roc_datasets
+  - gen_pr_datasets
+  - gen_metric_datasets
+
+  # 5. Multiclass / per-class analysis (highlight model)
+  - multiclass_roc_ovr
+  - multiclass_pr_ovr
+  - multiclass_per_class_heatmap
+
+  # 6. Cross-validation diagnostics
+  - cv_metric_summary
+
+  # 7. Split-wise diagnostics for highlight model
+  - splitwise_roc_highlight
+  - splitwise_pr_highlight
+  - splitwise_metric_highlight

@@ -1,0 +1,10 @@
+type: threshold_curve
+
+plot:
+  positive_class: null
+  metrics: [sensitivity, specificity, f1, youden]
+  n_steps: 101
+  show_default_threshold: true
+  default_threshold: 0.5
+  xlabel: "Decision threshold"
+  ylabel: "Score"

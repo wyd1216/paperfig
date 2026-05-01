@@ -1,0 +1,11 @@
+type: score_distribution
+
+plot:
+  positive_class: null
+  n_bins: 30
+  show_threshold: true
+  threshold: 0.5
+  positive_label: "Positive"
+  negative_label: "Negative"
+  xlabel: "Predicted probability (positive class)"
+  ylabel: "Count"

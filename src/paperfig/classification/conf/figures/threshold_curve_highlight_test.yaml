@@ -1,0 +1,22 @@
+id: threshold_curve_highlight_test
+type: threshold_curve
+template: threshold_curve
+enabled: true
+
+title: "Threshold–performance curve — highlight model (test split)"
+caption: "Sensitivity, Specificity, F1 and Youden's J vs decision threshold for the highlight model on the test split. The Youden-optimal threshold is reported in manifest.json."
+
+filter:
+  split: test
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: threshold_curve_highlight_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Threshold Analysis"
+
+plot:
+  metrics: [sensitivity, specificity, f1, youden]
+  default_threshold: 0.5

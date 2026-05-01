@@ -1,0 +1,11 @@
+# Quarto build outputs
+_book/
+.quarto/
+*.tex
+*.aux
+*.log
+*.toc
+*.out
+
+/.quarto/
+**/*.quarto_ipynb

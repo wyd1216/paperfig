@@ -1,0 +1,12 @@
+# Example figure set: list the figure config IDs to render.
+# Each ID resolves to conf/figures/<id>.yaml.
+# Mounted into the top config under `figure_set` via the defaults list
+# (`figure_sets@figure_set: example_main`).
+
+name: example_main
+figures:
+  - roc_test
+  - pr_test
+  - confusion_matrix_test
+  - calibration_test
+  - metric_bar_split

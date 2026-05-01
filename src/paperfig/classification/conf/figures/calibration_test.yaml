@@ -1,0 +1,21 @@
+id: calibration_test
+type: calibration
+template: calibration
+enabled: true
+
+title: "Calibration curve (test split)"
+caption: "Reliability diagram for the positive class on the test split."
+
+filter:
+  split: test
+
+output:
+  name: calibration_test
+
+report:
+  include: true
+  preview_format: png
+
+plot:
+  n_bins: 10
+  strategy: quantile

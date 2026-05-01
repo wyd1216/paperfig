@@ -1,0 +1,22 @@
+id: roc_test
+type: roc
+template: roc
+enabled: true
+
+title: "ROC curve (test split)"
+caption: "Receiver operating characteristic curve on the test split with bootstrap 95% CI for AUC."
+
+filter:
+  split: test
+
+output:
+  name: roc_test
+  formats: null              # null = inherit from output.formats
+
+report:
+  include: true
+  preview_format: png
+
+plot:
+  show_ci: true
+  ci_n_bootstrap: 500

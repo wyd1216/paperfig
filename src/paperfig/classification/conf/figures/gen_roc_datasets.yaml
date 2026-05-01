@@ -1,0 +1,27 @@
+id: gen_roc_datasets
+type: roc
+template: roc
+enabled: true
+
+title: "Generalization ROC across datasets (highlight model)"
+caption: "ROC of the highlight model on each available dataset. Generated only when ≥2 distinct dataset_name values are present."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  columns: [dataset_name]
+  min_unique:
+    dataset_name: 2
+
+output: { name: gen_roc_datasets }
+
+report:
+  include: true
+  preview_format: png
+  section: "Generalization Analysis"
+
+plot:
+  group_col: dataset_name
+  show_ci: true
+  ci_n_bootstrap: 500

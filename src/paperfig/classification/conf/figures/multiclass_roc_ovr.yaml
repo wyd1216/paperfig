@@ -1,0 +1,26 @@
+id: multiclass_roc_ovr
+type: roc
+template: roc
+enabled: true
+
+title: "One-vs-rest ROC per class (highlight model)"
+caption: "One-vs-rest ROC curves per class for the highlight model. Generated only when n_classes ≥ 3."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  min_classes: 3
+
+output: { name: multiclass_roc_ovr }
+
+report:
+  include: true
+  preview_format: png
+  section: "Multiclass / Per-class Analysis"
+
+plot:
+  # NOTE: full one-vs-rest support per class is a future extension. The
+  # current ROC plot uses the configured positive class only; this entry
+  # keeps the slot reserved for the multiclass workflow.
+  group_col: model_name

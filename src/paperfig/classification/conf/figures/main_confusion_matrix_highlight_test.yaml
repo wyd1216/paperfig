@@ -1,0 +1,22 @@
+id: main_confusion_matrix_highlight_test
+type: confusion_matrix
+template: confusion_matrix
+enabled: true
+
+title: "Confusion matrix — highlight model (test split)"
+caption: "Row-normalized confusion matrix for the highlight model on the test split. Cells display percentage and raw counts; colorbar omitted (annotations carry the exact information)."
+
+filter:
+  split: test
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: main_confusion_matrix_highlight_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Test Performance"
+
+plot:
+  normalize: "true"
+  show_colorbar: false

@@ -1,0 +1,17 @@
+# Default plot params for ROC curves. Figure-level YAML can override.
+type: roc
+
+plot:
+  group_col: model_name      # how to split curves; null = single curve
+  positive_class: null        # default to metadata.positive_class
+  show_ci: false
+  ci_n_bootstrap: 1000
+  ci_level: 0.95
+  ci_random_state: 0
+  max_curves: 5              # cap legend entries to keep figure readable
+  sort_by_auc: true
+  show_chance_line: true
+  legend_loc: "lower right"
+  xlabel: "1 \u2212 Specificity"
+  ylabel: "Sensitivity"
+  linewidth: 1.4

@@ -1,0 +1,12 @@
+type: confusion_matrix
+
+plot:
+  normalize: "true"          # one of: null, "true", "pred", "all"
+  cmap: "Blues"
+  annot: true
+  show_raw_counts: true      # display "(n)" under percentage when normalized
+  xlabel: "Predicted label"
+  ylabel: "True label"
+  # show_colorbar: null      # null = auto: false for normal annotated CM,
+                              # true if annot=false or n_classes>=6
+  show_colorbar: false

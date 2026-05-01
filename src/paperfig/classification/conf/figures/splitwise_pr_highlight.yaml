@@ -1,0 +1,20 @@
+id: splitwise_pr_highlight
+type: pr_curve
+template: pr_curve
+enabled: true
+
+title: "Split-wise PR — highlight model"
+caption: "Precision–Recall curves of the highlight model across train, val and test splits."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: splitwise_pr_highlight }
+
+report:
+  include: true
+  preview_format: png
+  section: "Split-wise Diagnostics for Highlight Model"
+
+plot:
+  group_col: split

@@ -1,0 +1,71 @@
+# 分类 CLI
+
+分类任务的 CLI 由 `Typer` 提供，配置由 `Hydra` 复合（compose 模式），配置树
+位于任务包内部 `src/paperfig/classification/conf/`。
+
+## 顶层结构
+
+```text
+src/paperfig/classification/conf/
+├── config.yaml                # 顶层默认值
+├── style/paper.yaml           # 发表级 matplotlib 样式
+├── data/example.yaml          # 示例数据集绑定（# @package input）
+├── figure_sets/<name>.yaml    # 图集：列出 figure id
+├── figure_templates/<type>.yaml  # plot type 默认参数
+└── figures/<id>.yaml          # 一图一文件
+```
+
+## 子命令
+
+| 命令              | 作用                                    |
+|-------------------|-----------------------------------------|
+| `show-config`     | 打印 Hydra 合成后的完整配置             |
+| `validate`        | 校验预测文件是否符合标准 schema         |
+| `info`            | 展示预测文件的快速摘要                  |
+| `list-plots`      | 列出注册表中已有的 plot type            |
+| `generate`        | 生成全部图片 + `manifest.json` + `report.md` |
+| `report`          | 仅根据已有 `manifest.json` 重新渲染报告 |
+
+## 常用调用
+
+```bash
+# 快速校验
+paperfig classification validate \
+    --predictions examples/classification/predictions.csv \
+    --metadata    examples/classification/metadata.yaml
+
+# 查看合成配置
+paperfig classification show-config
+
+# 一键生成全部图 + report
+paperfig classification generate
+
+# 切换 figure_set
+paperfig classification generate --figure-set example_main
+
+# 切换数据
+paperfig classification generate \
+    -p path/to/predictions.parquet \
+    -m path/to/metadata.yaml
+
+# 仅重渲染 report.md
+paperfig classification report -M outputs/classification/manifest.json
+```
+
+## Hydra 覆盖
+
+任何配置项都可在命令行覆盖：
+
+```bash
+paperfig classification generate \
+    input.predictions=path/to/predictions.parquet \
+    input.allow_legacy=false \
+    output.formats='[pdf,svg]' \
+    output.dpi=900
+```
+
+## 严格模式
+
+`--strict`（默认）会让 schema 校验在违规时返回非零退出码，便于 CI；对历史
+文件做迁移调研可加 `--no-strict` 仅打印警告。`generate` 在任意单图失败时
+也会返回非零退出码，但**不**中断后续图的生成。

@@ -1,0 +1,233 @@
+"""Publication-quality ROC curve plot.
+
+Supports binary classification ROC by group (e.g. by model, dataset, or split).
+Implements smart legend handling so figures stay readable even with many
+curves: short labels go inside the figure, full AUC + 95% CI metrics always
+land in ``manifest.json`` so :file:`report.md` can render a complete table.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import TYPE_CHECKING
+
+import numpy as np
+from sklearn.metrics import auc, roc_curve
+
+from paperfig.classification.colors import (
+    assign_group_colors,
+    chance_line_kwargs,
+    linewidth_for,
+)
+from paperfig.classification.plots._common import (
+    iter_groups,
+    n_prob_cols,
+    positive_class_index,
+    positive_score,
+)
+from paperfig.classification.registry import register
+from paperfig.classification.style import new_figure
+from paperfig.classification.utils import PlotResult
+
+if TYPE_CHECKING:
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    from omegaconf import DictConfig
+
+    from paperfig.classification.metadata import ClassificationMetadata
+
+logger = logging.getLogger(__name__)
+
+
+def _bootstrap_auc_ci(
+    y_true: np.ndarray,
+    y_score: np.ndarray,
+    *,
+    n_bootstrap: int,
+    level: float,
+    random_state: int,
+) -> tuple[float, float] | None:
+    rng = np.random.default_rng(random_state)
+    n = len(y_true)
+    if n < 5 or len(np.unique(y_true)) < 2:
+        return None
+    aucs: list[float] = []
+    for _ in range(n_bootstrap):
+        idx = rng.integers(0, n, size=n)
+        yt = y_true[idx]
+        ys = y_score[idx]
+        if len(np.unique(yt)) < 2:
+            continue
+        fpr, tpr, _ = roc_curve(yt, ys)
+        aucs.append(auc(fpr, tpr))
+    if not aucs:
+        return None
+    alpha = (1.0 - level) / 2.0
+    return float(np.quantile(aucs, alpha)), float(np.quantile(aucs, 1.0 - alpha))
+
+
+def _short_label(name: str) -> str:
+    return name if name else "ROC"
+
+
+def _full_label(name: str, auc_value: float, ci: tuple[float, float] | None) -> str:
+    base = f"{name}: AUC {auc_value:.3f}" if name else f"AUC {auc_value:.3f}"
+    if ci is not None:
+        return f"{base} (95% CI {ci[0]:.3f}\u2013{ci[1]:.3f})"
+    return base
+
+
+def _resolve_legend_mode(mode: str, n_curves: int) -> tuple[str, str]:
+    """Return ``(placement, label_form)``.
+
+    placement ∈ {"inside", "outside", "none"}; label_form ∈ {"full", "short"}.
+    Auto rules:
+      - 1 curve         : full inside
+      - 2–3 curves      : full inside
+      - 4–5 curves      : full outside
+      - 6+ curves       : short inside (rely on report.md for full metrics)
+    """
+    mode = (mode or "auto").lower()
+    if mode == "none" or n_curves == 0:
+        return ("none", "short")
+    if mode == "short":
+        return ("inside", "short")
+    if mode == "outside":
+        return ("outside", "full")
+    if mode == "inside":
+        return ("inside", "full")
+    if n_curves <= 3:
+        return ("inside", "full")
+    if n_curves <= 5:
+        return ("outside", "full")
+    return ("inside", "short")
+
+
+@register("roc")
+def plot_roc(
+    df: "pd.DataFrame",
+    plot_cfg: dict,
+    *,
+    style: "DictConfig",
+    metadata: "ClassificationMetadata | None" = None,
+    ax: "plt.Axes | None" = None,
+) -> PlotResult:
+    pos_idx = positive_class_index(metadata, plot_cfg, n_prob_cols=n_prob_cols(df))
+    group_col: str | None = plot_cfg.get("group_col")
+    show_ci: bool = bool(plot_cfg.get("show_ci", False))
+    n_boot: int = int(plot_cfg.get("ci_n_bootstrap", 1000))
+    ci_level: float = float(plot_cfg.get("ci_level", 0.95))
+    random_state: int = int(plot_cfg.get("ci_random_state", 0))
+    max_curves: int = int(plot_cfg.get("max_curves", 5))
+    sort_by_auc: bool = bool(plot_cfg.get("sort_by_auc", True))
+    show_chance_line: bool = bool(plot_cfg.get("show_chance_line", True))
+    legend_mode: str = str(plot_cfg.get("legend_mode", "auto"))
+    legend_loc: str = str(plot_cfg.get("legend_loc", "lower right"))
+    legend_fontsize = plot_cfg.get("legend_fontsize")
+    xlabel: str = str(plot_cfg.get("xlabel", "1 \u2212 Specificity"))
+    ylabel: str = str(plot_cfg.get("ylabel", "Sensitivity"))
+    highlight_group = plot_cfg.get("highlight_group")
+    color_overrides = plot_cfg.get("color_overrides") or {}
+
+    if ax is None:
+        fig, ax = new_figure(style)
+    else:
+        fig = ax.figure
+
+    # 1) compute curves per group
+    curves: list[dict] = []
+    for label, sub in iter_groups(df, group_col):
+        if sub.empty:
+            continue
+        y_true = (sub["y_true"].to_numpy(dtype=int) == pos_idx).astype(int)
+        if len(np.unique(y_true)) < 2:
+            curves.append({"label": label, "auc": float("nan"), "ci": None, "skipped": True})
+            continue
+        y_score = positive_score(sub, pos_idx)
+        fpr, tpr, _ = roc_curve(y_true, y_score)
+        auc_val = float(auc(fpr, tpr))
+        ci = (
+            _bootstrap_auc_ci(
+                y_true, y_score,
+                n_bootstrap=n_boot, level=ci_level, random_state=random_state,
+            )
+            if show_ci
+            else None
+        )
+        curves.append(
+            {"label": label, "fpr": fpr, "tpr": tpr, "auc": auc_val, "ci": ci, "skipped": False}
+        )
+
+    # 2) sort & cap
+    plotted = [c for c in curves if not c["skipped"]]
+    if sort_by_auc:
+        plotted.sort(key=lambda c: c["auc"], reverse=True)
+    if max_curves and len(plotted) > max_curves:
+        plotted = plotted[:max_curves]
+    if len(plotted) > 6:
+        logger.warning(
+            "ROC has %d curves; consider splitting into panels for readability.",
+            len(plotted),
+        )
+
+    # 3) decide legend handling
+    placement, label_form = _resolve_legend_mode(legend_mode, len(plotted))
+
+    # 4) colors
+    color_map = assign_group_colors(
+        [c["label"] for c in plotted],
+        overrides=color_overrides,
+        highlight_group=highlight_group,
+    )
+
+    # 5) draw
+    for c in plotted:
+        color = color_map.get(c["label"]) or color_map.get("")
+        lw = linewidth_for(c["label"], highlight_group)
+        c["short_label"] = _short_label(c["label"])
+        c["full_label"] = _full_label(c["label"], c["auc"], c["ci"])
+        legend_text = c["full_label"] if label_form == "full" else c["short_label"]
+        ax.plot(c["fpr"], c["tpr"], color=color, linewidth=lw, label=legend_text)
+
+    if show_chance_line:
+        ax.plot([0, 1], [0, 1], **chance_line_kwargs())
+
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.005)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_aspect("equal", adjustable="box")
+
+    if plotted and placement != "none":
+        legend_kwargs: dict = {"frameon": False}
+        if legend_fontsize is not None:
+            legend_kwargs["fontsize"] = legend_fontsize
+        if placement == "outside":
+            ax.legend(
+                loc="center left",
+                bbox_to_anchor=(1.02, 0.5),
+                borderaxespad=0.0,
+                **legend_kwargs,
+            )
+        else:
+            ax.legend(loc=legend_loc, **legend_kwargs)
+
+    metrics = {
+        "positive_class": pos_idx,
+        "n_curves": len(plotted),
+        "legend_mode": legend_mode,
+        "legend_placement": placement,
+        "legend_label_form": label_form,
+        "curves": [
+            {
+                "label": c["label"],
+                "short_label": c["short_label"],
+                "full_label": c["full_label"],
+                "auc": c["auc"],
+                "ci": list(c["ci"]) if c["ci"] else None,
+            }
+            for c in plotted
+        ],
+        "skipped": [c["label"] for c in curves if c["skipped"]],
+    }
+    return PlotResult(fig=fig, ax=ax, metrics=metrics)

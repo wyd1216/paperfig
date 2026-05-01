@@ -1,0 +1,20 @@
+id: confusion_matrix_test
+type: confusion_matrix
+template: confusion_matrix
+enabled: true
+
+title: "Confusion matrix (test split)"
+caption: "Row-normalized confusion matrix on the test split."
+
+filter:
+  split: test
+
+output:
+  name: confusion_matrix_test
+
+report:
+  include: true
+  preview_format: png
+
+plot:
+  normalize: "true"

@@ -1,0 +1,12 @@
+type: decision_curve
+
+plot:
+  group_col: model_name
+  positive_class: null
+  threshold_min: 0.0
+  threshold_max: 0.95
+  n_steps: 96
+  show_baselines: true
+  legend_loc: "upper right"
+  xlabel: "Threshold probability"
+  ylabel: "Net benefit"

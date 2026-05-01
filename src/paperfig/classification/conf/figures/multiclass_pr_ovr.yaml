@@ -1,0 +1,23 @@
+id: multiclass_pr_ovr
+type: pr_curve
+template: pr_curve
+enabled: true
+
+title: "One-vs-rest PR per class (highlight model)"
+caption: "One-vs-rest Precision–Recall curves per class for the highlight model. Generated only when n_classes ≥ 3."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  min_classes: 3
+
+output: { name: multiclass_pr_ovr }
+
+report:
+  include: true
+  preview_format: png
+  section: "Multiclass / Per-class Analysis"
+
+plot:
+  group_col: model_name

@@ -1,0 +1,10 @@
+# 术语表
+
+| 中文           | English                | 说明                                       |
+|----------------|------------------------|--------------------------------------------|
+| 标准化数据帧   | standardized DataFrame | 输入加载层产出、下游统一消费的 `pandas.DataFrame` |
+| 预测文件       | predictions file       | `predictions.csv` 或 `predictions.parquet` |
+| 元数据         | metadata               | `metadata.yaml`，存放任务级信息             |
+| 类别索引       | class index            | 从 0 开始的整数类别编号                     |
+| 正类           | positive class         | 二分类任务中关注的类别（默认为索引 1）      |
+| 发表级         | publication-quality    | 满足同行评审期刊出版标准的图像质量          |

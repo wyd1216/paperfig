@@ -1,0 +1,20 @@
+id: splitwise_roc_highlight
+type: roc
+template: roc
+enabled: true
+
+title: "Split-wise ROC — highlight model"
+caption: "ROC curves of the highlight model across train, val and test splits. Diagnostic only — main results live in the test-split section."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: splitwise_roc_highlight }
+
+report:
+  include: true
+  preview_format: png
+  section: "Split-wise Diagnostics for Highlight Model"
+
+plot:
+  group_col: split

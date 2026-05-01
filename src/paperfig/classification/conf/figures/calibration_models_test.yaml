@@ -1,0 +1,22 @@
+id: calibration_models_test
+type: calibration
+template: calibration
+enabled: true
+
+title: "Calibration curves across models (test split)"
+caption: "Reliability diagrams for the positive class on the test split, grouped by model. Diagonal dashed line marks perfect calibration; legend reports the Brier score."
+
+filter:
+  split: test
+
+output: { name: calibration_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Calibration and Clinical Utility"
+
+plot:
+  group_col: model_name
+  n_bins: 10
+  strategy: quantile

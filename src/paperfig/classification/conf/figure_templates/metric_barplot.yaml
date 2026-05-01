@@ -1,0 +1,13 @@
+type: metric_barplot
+
+plot:
+  group_col: split           # bars grouped by this column
+  metrics:
+    - accuracy
+    - balanced_accuracy
+    - f1
+    - roc_auc
+  positive_class: null
+  show_values: true
+  ylabel: "Score"
+  ylim: [0.0, 1.05]

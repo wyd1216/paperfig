@@ -1,0 +1,149 @@
+{# Auto-generated classification figure report. Do not edit by hand. #}
+
+{%- macro fmt_num(v, digits=3) -%}
+  {%- if v is none -%}—{%- elif v is number -%}{{ "%.{}f".format(digits) | format(v) }}{%- else -%}{{ v }}{%- endif -%}
+{%- endmacro -%}
+
+{%- macro fmt_ci(ci, digits=3) -%}
+  {%- if ci is none or ci|length < 2 -%}—{%- else -%}{{ "%.{}f–%.{}f".format(digits, digits) | format(ci[0], ci[1]) }}{%- endif -%}
+{%- endmacro -%}
+
+{% macro figure_block(f) %}
+### {{ f.title or f.id }}
+
+{% if f.output_files.png %}
+![{{ f.title or f.id }}]({{ f.output_files.png }})
+{% endif %}
+
+{% if f.caption %}*{{ f.caption }}*{% endif %}
+
+- ID: `{{ f.id }}` · Type: `{{ f.type }}`
+{% if f.filter %}- Filter: {% for k, v in f.filter.items() %}`{{ k }}={{ v }}`{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif %}
+- Files:{% for fmt, path in f.output_files.items() %} [{{ fmt }}]({{ path }}){% if not loop.last %} ·{% endif %}{% endfor %}
+
+{% if f.type == "roc" and f.metrics and f.metrics.curves %}
+| Group | AUC | 95% CI |
+|-------|-----|--------|
+{% for c in f.metrics.curves %}| {{ c.label or "—" }} | {{ fmt_num(c.auc) }} | {{ fmt_ci(c.ci) }} |
+{% endfor %}
+
+{% elif f.type == "pr_curve" and f.metrics and f.metrics.curves %}
+| Group | AP |
+|-------|----|
+{% for c in f.metrics.curves %}| {{ c.label or "—" }} | {{ fmt_num(c.ap) }} |
+{% endfor %}
+{% if f.metrics.prevalence is not none %}
+_Positive-class prevalence: {{ fmt_num(f.metrics.prevalence) }}._
+{% endif %}
+
+{% elif f.type == "calibration" and f.metrics and f.metrics.curves %}
+| Group | Brier score |
+|-------|-------------|
+{% for c in f.metrics.curves %}| {{ c.label or "—" }} | {{ fmt_num(c.brier) }} |
+{% endfor %}
+
+{% elif f.type == "confusion_matrix" and f.metrics %}
+- Classes: {{ f.metrics.class_names | join(", ") }}
+- Support: {{ f.metrics.support }} samples
+- Normalize: `{{ f.metrics.normalize or "none" }}`
+
+{% elif f.type == "metric_barplot" and f.metrics and f.metrics["values"] %}
+{% set groups = f.metrics["groups"] %}{% set vals = f.metrics["values"] %}
+| {{ f.metrics["group_col"] or "Group" }} |{% for m in vals.keys() %} {{ m }} |{% endfor %}
+
+|---|{% for m in vals.keys() %}---|{% endfor %}
+
+{% for i in range(groups | length) %}| {{ groups[i] }} |{% for m, row in vals.items() %} {{ fmt_num(row[i]) }} |{% endfor %}
+{% endfor %}
+
+{% elif f.type == "decision_curve" and f.metrics %}
+- Curves: {{ f.metrics.n_curves }} · Prevalence: {{ fmt_num(f.metrics.prevalence) }}
+- Threshold range: [{{ fmt_num(f.metrics.thresholds[0]) }}, {{ fmt_num(f.metrics.thresholds[-1]) }}]
+
+{% elif f.type == "threshold_curve" and f.metrics %}
+- Default threshold: {{ fmt_num(f.metrics.default_threshold, 2) }}
+- Youden-optimal threshold: **{{ fmt_num(f.metrics.best_threshold_youden, 2) }}** (J = {{ fmt_num(f.metrics.best_youden_value) }})
+
+{% elif f.type == "score_distribution" and f.metrics %}
+| Class | n | Mean predicted probability |
+|-------|---|----------------------------|
+| Positive | {{ f.metrics.n_positive }} | {{ fmt_num(f.metrics.mean_score_positive) }} |
+| Negative | {{ f.metrics.n_negative }} | {{ fmt_num(f.metrics.mean_score_negative) }} |
+
+{% elif f.type == "per_class_metric_heatmap" and f.metrics and f.metrics["values"] %}
+| Class |{% for m in f.metrics["metrics"] %} {{ m }} |{% endfor %}
+
+|---|{% for m in f.metrics["metrics"] %}---|{% endfor %}
+
+{% for cls, row in f.metrics["values"].items() %}| {{ cls }} |{% for m in f.metrics["metrics"] %} {{ fmt_num(row[m]) }} |{% endfor %}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+# {{ title }}
+
+_Generated at {{ manifest.generated_at }}._
+
+## Project Summary
+
+- Project: `{{ manifest.project }}`
+- Predictions: `{{ manifest.data.predictions }}`
+{% if manifest.data.metadata %}- Metadata: `{{ manifest.data.metadata }}`
+{% endif %}- Rows: **{{ manifest.data.rows }}**
+- Classes: **{{ manifest.data.n_classes }}**
+{% if manifest.data.highlight_group %}- Highlight group: **{{ manifest.data.highlight_group }}**
+{% endif %}- Figure set: `{{ manifest.figure_set.name }}`
+- Figures: total **{{ manifest.summary.total }}**, succeeded **{{ manifest.summary.succeeded }}**, failed **{{ manifest.summary.failed }}**, skipped **{{ manifest.summary.skipped }}**
+- Output formats: {{ manifest.output.formats | join(", ") }}
+
+## Figure overview
+
+| ID | Type | Section | Status |
+|----|------|---------|--------|
+{% for f in manifest.figures %}| `{{ f.id }}` | `{{ f.type or "-" }}` | {{ f.section or "—" }} | {{ f.status }} |
+{% endfor %}
+
+{% set ok_figs = manifest.figures | selectattr("status", "equalto", "ok") | list %}
+{% set sections = [] %}
+{% for f in ok_figs if f.section not in sections %}{% set _ = sections.append(f.section) %}{% endfor %}
+{% for sec in sections %}
+## {{ sec }}
+
+{% for f in ok_figs if f.section == sec %}{{ figure_block(f) }}
+{% endfor %}
+{% endfor %}
+
+{% set failed_figs = manifest.figures | selectattr("status", "equalto", "failed") | list %}
+{% if failed_figs %}
+## Failed figures and logs
+
+{% for f in failed_figs %}
+### {{ f.title or f.id }}
+
+- ID: `{{ f.id }}` · Type: `{{ f.type or "-" }}`
+- Error: `{{ f.error }}`
+
+{% if f.traceback %}<details><summary>Traceback</summary>
+
+```
+{{ f.traceback }}
+```
+
+</details>
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% set skipped_figs = manifest.figures | selectattr("status", "equalto", "skipped") | list %}
+{% if skipped_figs %}
+## Skipped figures
+
+| ID | Type | Section | Reason |
+|----|------|---------|--------|
+{% for f in skipped_figs %}| `{{ f.id }}` | `{{ f.type or "-" }}` | {{ f.section or "—" }} | {{ f.error or "skipped" }} |
+{% endfor %}
+{% endif %}
+
+---
+_Generated automatically by `paperfig classification generate`. Edit YAML configs under `src/paperfig/classification/conf/figures/` to control which figures appear._

@@ -1,0 +1,26 @@
+id: cv_metric_summary
+type: metric_barplot
+template: metric_barplot
+enabled: true
+
+title: "Cross-validation metric summary (highlight model)"
+caption: "Headline metrics across folds for the highlight model. Generated only when ≥2 folds are present."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  columns: [fold]
+  min_unique:
+    fold: 2
+
+output: { name: cv_metric_summary }
+
+report:
+  include: true
+  preview_format: png
+  section: "Cross-validation Diagnostics"
+
+plot:
+  group_col: fold
+  metrics: [accuracy, balanced_accuracy, f1, roc_auc]

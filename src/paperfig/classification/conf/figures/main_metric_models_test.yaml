@@ -1,0 +1,21 @@
+id: main_metric_models_test
+type: metric_barplot
+template: metric_barplot
+enabled: true
+
+title: "Headline metrics across models (test split)"
+caption: "Accuracy, balanced accuracy, F1 (positive class), and ROC AUC across models on the test split."
+
+filter:
+  split: test
+
+output: { name: main_metric_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Test Performance"
+
+plot:
+  group_col: model_name
+  metrics: [accuracy, balanced_accuracy, f1, roc_auc]

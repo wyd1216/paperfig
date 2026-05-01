@@ -1,0 +1,109 @@
+# 分类输入规范
+
+分类任务的输入是 **预测结果文件**（每行一个样本的预测）。
+`paperfig` 同时支持 `predictions.csv` 与 `predictions.parquet`，
+**两者使用完全相同的 schema**；文件格式差异仅在输入加载层处理。
+
+加载后，预测结果会被转换为标准化的 `pandas.DataFrame`。下游所有模块
+（指标、绘图、分析、导出）只依赖该 DataFrame，**不得直接读取 CSV、Parquet
+或文件路径**。
+
+## 必需字段
+
+| 字段        | 类型   | 说明                                                        |
+|-------------|--------|-------------------------------------------------------------|
+| `sample_id` | string | 文件内唯一的样本标识                                         |
+| `split`     | string | 数据集划分：`train` / `val` / `test` / `external_test`       |
+| `y_true`    | int    | 真实类别索引，从 0 开始                                      |
+| `y_pred`    | int    | 预测类别索引，从 0 开始                                      |
+| `prob_{i}`  | float  | 第 `i` 类的预测概率，取值范围 `[0, 1]`                       |
+
+要求至少存在两个 `prob_*` 列。对于 `n` 类任务，必须存在
+`prob_0, prob_1, ..., prob_{n-1}`（**索引从 0 连续**）。每行
+`prob_*` 之和应约为 1（容差 `1e-3`）；不满足时加载器只警告、不报错。
+
+## 推荐可选字段
+
+`dataset_name`、`experiment_id`、`run_id`、`model_name`、`model_version`、
+`fold`、`threshold`。
+
+## 医学影像可选字段
+
+`patient_id`、`study_id`、`image_id`、`center_id`、`modality`。
+
+## Schema 规则
+
+1. `y_true` 与 `y_pred` 必须是从 0 开始的整数类别索引。
+2. 概率列遵循 `prob_{class_index}` 命名规范，且索引从 0 连续。
+3. 二分类任务下默认以 `prob_1` 作为正类概率，可由 `metadata.yaml` 中的
+   `positive_class` 覆盖。
+4. **类别名称、正类定义、任务类型、类别数 不存放在预测文件中**，统一写入
+   `metadata.yaml`。
+5. 预测文件不得包含绘图样式、图标题、颜色配置、模型超参数、训练日志或
+   完整临床变量。
+
+## metadata.yaml（与预测文件同目录）
+
+```yaml
+task_type: binary           # binary | multiclass
+n_classes: 2
+class_names: ["stable", "unstable"]
+positive_class: 1            # class_names 索引，仅二分类需要
+default_threshold: 0.5       # 可选
+dataset_name: "plaque_2cls"
+notes: "实验说明，自由文本。"
+```
+
+## 内部架构
+
+- `io` 层：`load_predictions(path) -> pd.DataFrame`，支持 `.csv` / `.parquet`。
+- `schema` 层：`validate_predictions(df, metadata)`，对缺列、非整数标签、
+  非法概率、类别数不一致等情况给出明确错误。
+- 内部表示：标准化 `pandas.DataFrame`。
+- `metrics` 层：仅消费 DataFrame。
+- `plots` 层：仅消费 DataFrame，返回 `(fig, ax)`。
+- `export` 层：保存图像或报告。
+
+## 最小二分类示例
+
+```csv
+sample_id,split,y_true,y_pred,prob_0,prob_1
+case_001,test,0,0,0.91,0.09
+case_002,test,1,1,0.12,0.88
+case_003,test,1,0,0.67,0.33
+```
+
+## 推荐完整 schema 示例
+
+```text
+sample_id
+dataset_name
+split
+experiment_id
+run_id
+model_name
+model_version
+fold
+y_true
+y_pred
+prob_0
+prob_1
+...
+prob_n
+threshold
+```
+
+## 旧字段兼容
+
+为方便从既有项目迁移，加载器在 `allow_legacy=True`（默认）下会自动重命名
+以下旧字段：
+
+| 旧字段名        | 标准字段名 |
+|-----------------|------------|
+| `id`            | `sample_id`|
+| `true_label`    | `y_true`   |
+| `pred_label`    | `y_pred`   |
+| `score_class_i` | `prob_i`   |
+
+并丢弃 `true_class_name`、`pred_class_name`、`confidence` 等冗余列。需要严格
+模式时可通过 CLI 传入 `--no-allow-legacy` 关闭该行为。

@@ -1,0 +1,57 @@
+# 项目架构
+
+## 仓库布局
+
+```
+paperfig/
+├── docs/                     # Quarto 文档（本书）
+├── examples/                 # 示例输入数据（标准 schema）
+├── outputs/                  # 生成图、manifest.json、report.md
+└── src/paperfig/
+    ├── cli.py                # 顶层 CLI，仅挂载子命令
+    ├── classification/       # 分类任务（任务自包含）
+    │   ├── conf/             #   Hydra 配置（任务私有）
+    │   ├── plots/            #   各 plot type
+    │   ├── templates/        #   Jinja2 报告模板
+    │   ├── io.py / schema.py / metadata.py
+    │   ├── style.py / utils.py / registry.py
+    │   ├── runner.py / report.py / config.py / cli.py
+    ├── segmentation/
+    └── reconstruction/
+```
+
+各任务的 **Hydra 配置树位于该任务包内部**（`<task>/conf/`），不在仓库
+根目录共用 `configs/`，以严格落实任务模块独立原则。
+
+## 任务模块独立性
+
+`classification`、`segmentation`、`reconstruction` 等任务模块互不依赖，
+**不共享业务层**（不引入 `core` / `common` / `shared`）。在抽象时机不明确时，
+允许少量重复代码以保持模块边界清晰。
+
+每个任务包内部按需组织：
+
+```
+src/paperfig/<task>/
+├── __init__.py
+├── cli.py        # Typer 子命令
+├── config.py     # Hydra compose 入口
+├── schema.py     # 输入 schema 与校验
+├── io.py         # 文件读写边界（仅此层接触原始文件）
+├── metadata.py   # 任务级元数据
+├── metrics/      # （未来）指标计算
+├── plots/        # （未来）绘图函数，返回 (fig, ax)
+└── export/       # （未来）图像/报告导出
+```
+
+## 工具栈
+
+| 用途           | 选型                              |
+|----------------|-----------------------------------|
+| 版本控制       | Git                               |
+| 环境与依赖管理 | uv                                |
+| 配置管理       | YAML + OmegaConf + Hydra          |
+| CLI            | Typer + `pyproject.toml` console scripts |
+| 数据表示       | `pandas.DataFrame`                |
+| 绘图           | matplotlib                        |
+| 文档           | Quarto（HTML / PDF book）         |

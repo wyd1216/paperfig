@@ -1,0 +1,7 @@
+# @package input
+# Example dataset binding. The `# @package input` directive merges these keys
+# under `input.*` in the composed config. Override from the CLI to use your
+# own data.
+
+predictions: examples/classification/predictions.csv
+metadata: examples/classification/metadata.yaml

@@ -1,0 +1,22 @@
+id: main_roc_models_test
+type: roc
+template: roc
+enabled: true
+
+title: "ROC across models (test split)"
+caption: "ROC curves on the test split, grouped by model. Bootstrap 95% CI for AUC is reported in the legend (or in the report when multiple curves crowd the legend)."
+
+filter:
+  split: test
+
+output: { name: main_roc_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Test Performance"
+
+plot:
+  group_col: model_name
+  show_ci: true
+  ci_n_bootstrap: 500

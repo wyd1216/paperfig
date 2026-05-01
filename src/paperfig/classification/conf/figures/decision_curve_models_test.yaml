@@ -1,0 +1,20 @@
+id: decision_curve_models_test
+type: decision_curve
+template: decision_curve
+enabled: true
+
+title: "Decision curves across models (test split)"
+caption: "Net benefit vs threshold probability for each model, with treat-all and treat-none baselines."
+
+filter:
+  split: test
+
+output: { name: decision_curve_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Calibration and Clinical Utility"
+
+plot:
+  group_col: model_name

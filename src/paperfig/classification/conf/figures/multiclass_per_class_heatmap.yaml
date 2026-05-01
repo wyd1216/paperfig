@@ -1,0 +1,23 @@
+id: multiclass_per_class_heatmap
+type: per_class_metric_heatmap
+template: per_class_metric_heatmap
+enabled: true
+
+title: "Per-class metric heatmap (highlight model)"
+caption: "AUC, AP, sensitivity, specificity, and F1 for each class (one-vs-rest) for the highlight model."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+requires:
+  min_classes: 3
+
+output: { name: multiclass_per_class_heatmap }
+
+report:
+  include: true
+  preview_format: png
+  section: "Multiclass / Per-class Analysis"
+
+plot:
+  metrics: [auc, ap, sensitivity, specificity, f1]

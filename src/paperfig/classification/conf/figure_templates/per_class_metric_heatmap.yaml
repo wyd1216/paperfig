@@ -1,0 +1,9 @@
+type: per_class_metric_heatmap
+
+plot:
+  metrics: [auc, ap, sensitivity, specificity, f1]
+  cmap: "Blues"
+  annot: true
+  annot_fmt: ".2f"
+  xlabel: "Metric"
+  ylabel: "Class"

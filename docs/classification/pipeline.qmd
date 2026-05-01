@@ -1,0 +1,114 @@
+# 分类可视化流水线
+
+分类模块以 **YAML 驱动 + 函数式绘图 + 注册表分发** 的方式组织：
+
+- **YAML 决定"画什么"**：`conf/figures/<id>.yaml` 描述每张图的标题、过滤、参数。
+- **绘图函数决定"怎么画"**：`plots/<type>.py` 接受 `DataFrame + 参数`，返回 `(fig, ax)` + metrics。
+- **Runner 负责"批量执行"**：装载配置、过滤数据、按类型分发、保存图片、写入 `manifest.json`、渲染 `report.md`。
+- **`manifest.json` 记录"生成了什么"**；**`report.md` 集中查看结果**。
+
+## 目录结构
+
+所有分类相关配置和模板都属于分类任务模块，**位于包内部**而非全局 `configs/`：
+
+```text
+src/paperfig/classification/
+├── conf/
+│   ├── config.yaml                # 顶层 Hydra 配置
+│   ├── style/paper.yaml           # 发表级 matplotlib 样式
+│   ├── data/example.yaml          # 数据绑定（# @package input）
+│   ├── figure_sets/<name>.yaml    # 图集：列出该次要生成哪些 figure id
+│   ├── figure_templates/<type>.yaml  # 各 plot type 的默认参数
+│   └── figures/<id>.yaml          # 一图一文件
+├── templates/
+│   └── report.md.j2               # Jinja2 报告模板
+├── plots/                         # 绘图函数（每类一个模块）
+│   ├── roc.py
+│   ├── pr_curve.py
+│   ├── confusion_matrix.py
+│   ├── calibration.py
+│   └── metric_barplot.py
+├── io.py / schema.py / metadata.py   # 输入层
+├── style.py                       # rcParams 与字号/尺寸/调色板
+├── utils.py                       # PlotResult, filter_dataframe, save_figure
+├── registry.py                    # plot_type → function 映射
+├── runner.py                      # 主流水线
+├── report.py                      # 报告渲染（仅消费 manifest.json）
+├── config.py                      # Hydra compose 入口
+└── cli.py                         # Typer CLI
+```
+
+生成的图片、`manifest.json`、`report.md` 默认输出到仓库根目录的
+`outputs/classification/`，由 `output.dir` 配置控制。
+
+## 单个 figure 配置字段
+
+```yaml
+id: roc_test                  # 唯一标识
+type: roc                     # 绑定到注册表的 plot type
+template: roc                 # 可选：从 figure_templates/roc.yaml 继承默认值
+enabled: true                 # 是否参与本次生成
+
+title: "ROC curve (test split)"
+caption: "Receiver operating characteristic curve on the test split."
+
+filter:                       # 等值或 isin 过滤；可省略
+  split: test
+
+output:
+  name: roc_test              # 文件 basename
+  formats: null               # null 表示沿用 output.formats
+
+report:
+  include: true               # 在 report.md 中是否展示
+  preview_format: png         # report 中嵌入的预览格式
+
+plot:                         # 透传给绘图函数；与模板深度合并
+  show_ci: true
+  ci_n_bootstrap: 500
+```
+
+## 流水线步骤（runner）
+
+1. `compose Hydra` 配置（`config.yaml` + style + data + figure_set）。
+2. 通过 `io.load_predictions` 读取 CSV/Parquet，转换为标准化 DataFrame。
+3. 从 `figure_set.figures` 取 figure id 列表。
+4. 依次：加载该 figure 的 YAML（与 template 合并）→ 过滤 DataFrame →
+   通过注册表分发到对应 plot 函数 → 保存为 PNG/PDF/SVG → 记录 metrics。
+5. 写入 `manifest.json`（成功 + 失败 + 跳过都记录，附 traceback）。
+6. 调用 `report.py` 用 Jinja2 模板渲染 `report.md`。
+
+## 设计约束（hard rules）
+
+- 绘图函数 **不读取 YAML、不读取数据文件、不直接保存图片**。
+- 绘图函数只接收 `DataFrame + plot_cfg + style + metadata`，返回
+  `PlotResult(fig, ax, metrics)`。
+- 每张图表达一个对比维度；多曲线统一通过 `group_col` 实现。
+- 不在代码中硬编码模型名 / 数据集名 / 类别名 / 类别数。
+- 任何 plot 在执行前会先校验所需列是否存在，缺列时抛出明确错误。
+- `report.md` 由 `manifest.json` 渲染，**不应手工编辑**。
+
+## 添加新的 plot type
+
+1. 在 `plots/` 下新建 `my_plot.py`：
+
+   ```python
+   from paperfig.classification.registry import register
+   from paperfig.classification.utils import PlotResult
+
+   @register("my_plot")
+   def plot_my_plot(df, plot_cfg, *, style, metadata, ax=None):
+       ...
+       return PlotResult(fig=fig, ax=ax, metrics={...})
+   ```
+
+2. 在 `plots/__init__.py` 中 `import` 该模块，触发注册。
+3. 新建 `conf/figure_templates/my_plot.yaml` 写入默认参数。
+4. 新建 `conf/figures/<some_id>.yaml`，并把 `<some_id>` 加入想要的
+   `figure_set` YAML。
+
+## 失败处理
+
+任意单张图失败不会中断整个流水线：失败信息和截断的 traceback 会写入
+`manifest.json` 中该图的记录，`report.md` 末尾的 "Failed figures" 区块会
+列出错误原因。CLI 退出码在有失败时为非零，便于 CI 检测。

@@ -1,0 +1,45 @@
+# Default Hydra config for classification figure workflows.
+# Override on the command line, e.g.:
+#   paperfig classification generate input.predictions=examples/classification/predictions.csv
+
+defaults:
+  - _self_
+  - style: paper
+  - data: example
+  - figure_sets@figure_set: default
+
+# Resolved figure set name. The list of figure IDs lives under
+# `figure_set.figures` (loaded via the defaults list above).
+figure_set_name: default
+
+# Primary / highlight model. When null, the runner picks the first sorted
+# unique value of `model_name` from the loaded predictions. Used to:
+#   - colour the highlight curve with `colors.HIGHLIGHT_COLOR`
+#   - resolve `${highlight_group}` placeholders inside per-figure filters
+#   - drive the "Split-wise Diagnostics" section
+highlight_group: null
+
+input:
+  predictions: ???           # path to predictions.csv or predictions.parquet
+  metadata: null             # optional metadata.yaml; auto-detected if null
+  allow_legacy: true         # auto-rename legacy column names on load
+  strict: true               # strict schema validation
+
+output:
+  dir: outputs/classification
+  formats: ["pdf", "png", "svg"]   # publication: pdf primary, png preview, svg vector
+  dpi: 600
+  manifest_name: manifest.json
+  report_name: report.md
+  figures_subdir: figures
+
+report:
+  title: "Classification figures"
+  template: report.md.j2     # lives in classification/templates/
+
+hydra:
+  run:
+    dir: ${output.dir}
+  job:
+    chdir: false
+  output_subdir: null

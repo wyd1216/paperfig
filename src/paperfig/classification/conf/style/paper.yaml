@@ -1,0 +1,52 @@
+# Publication-quality matplotlib style for classification figures.
+# Sizes are in inches; convert from journal column widths (mm) at use time.
+
+font:
+  family_sans: ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"]
+  family_serif: ["Times New Roman", "Liberation Serif", "DejaVu Serif"]
+  family_cjk: ["Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Heiti SC"]
+  size_base: 8        # axis labels
+  size_tick: 7
+  size_title: 9
+
+figure:
+  # journal column widths in mm
+  width_single_mm: 85
+  width_1_5_mm: 115
+  width_double_mm: 174
+  default_width: single   # single | 1_5 | double
+  aspect_ratio: 0.75      # height / width
+
+axes:
+  linewidth: 0.6
+  spines: ["left", "bottom"]   # remove top/right by default
+  grid: false
+  tick_direction: out
+  tick_length: 2.5
+  tick_width: 0.6
+
+palette:
+  # Default categorical palette lives in `paperfig.classification.colors`
+  # (DEFAULT_CURVE_PALETTE). Set `categorical: [...]` here only to override
+  # for a specific style. Highlight color and reference-line specs are also
+  # owned by the colors module — do NOT override them via YAML in normal use.
+  categorical: null
+  sequential: "viridis"
+  diverging: "RdBu_r"
+
+# Optional per-group color overrides applied by `assign_group_colors`.
+# Example:
+#   group_color_overrides:
+#     Proposed: "#0072B2"
+#     Baseline: "#D55E00"
+group_color_overrides: {}
+
+export:
+  pdf:
+    backend: pdf
+    transparent: true
+  png:
+    dpi: 600
+    transparent: false
+  svg:
+    transparent: true

@@ -1,0 +1,11 @@
+type: pr_curve
+
+plot:
+  group_col: model_name
+  positive_class: null
+  show_baseline: true        # horizontal line at positive prevalence
+  max_curves: 5
+  legend_loc: "lower left"
+  xlabel: "Recall"
+  ylabel: "Precision"
+  linewidth: 1.4

@@ -1,0 +1,16 @@
+# paperfig {.unnumbered}
+
+`paperfig` 是一个面向科研论文图像生成的工作流项目。本项目以"**论文发表级图像质量**"为硬性标准，提供从标准化输入到可复现图像输出的完整流程。
+
+## 设计目标
+
+- **任务模块独立**：分类、分割、重建等任务相互独立，不共享业务层。
+- **发表级图像**：所有输出图像必须达到同行评审期刊的可发表标准（矢量格式优先、字体内嵌、色盲友好、字号一致）。
+- **配置驱动**：使用 `YAML + OmegaConf + Hydra` 管理参数，所有图像可由配置文件 + 标准化 DataFrame 复现。
+- **统一输入契约**：每个任务定义唯一的输入 schema，下游模块只依赖标准化的 `pandas.DataFrame`。
+
+## 阅读路线
+
+- 了解整体架构：见 [项目架构](overview/architecture.qmd)。
+- 了解发表级图像规范：见 [发表级图像规范](overview/publication-quality.qmd)。
+- 开始使用分类模块：先阅读 [分类输入规范](classification/input-schema.qmd)，再查看 [分类 CLI](classification/cli.qmd)。

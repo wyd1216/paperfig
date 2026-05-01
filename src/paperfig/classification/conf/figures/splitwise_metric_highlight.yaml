@@ -1,0 +1,21 @@
+id: splitwise_metric_highlight
+type: metric_barplot
+template: metric_barplot
+enabled: true
+
+title: "Split-wise metric summary — highlight model"
+caption: "Accuracy, balanced accuracy, F1 (positive class), and ROC AUC of the highlight model across train, val and test splits. Used for overfitting / stability diagnostics, NOT as final performance evidence."
+
+filter:
+  model_name: __HIGHLIGHT_GROUP__
+
+output: { name: splitwise_metric_highlight }
+
+report:
+  include: true
+  preview_format: png
+  section: "Split-wise Diagnostics for Highlight Model"
+
+plot:
+  group_col: split
+  metrics: [accuracy, balanced_accuracy, f1, roc_auc]
