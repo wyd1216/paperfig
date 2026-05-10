@@ -7,6 +7,20 @@ plot:
   strategy: "quantile"       # "uniform" | "quantile"
   show_brier: true
   legend_loc: "upper left"
+  legend_mode: "inside"
+  legend_ncol: 1
+  legend_fontsize: null
+  legend_label_form: "full"
+  legend_frame: null
+  legend_frame_alpha: 0.9
+  legend_handlelength: 1.5
+  legend_borderpad: 0.35
+  legend_labelspacing: 0.35
+  legend_markerscale: 1.0
+  figure_width: null
+  figure_height: null
   xlabel: "Mean predicted probability"
   ylabel: "Fraction of positives"
   linewidth: 1.4
+  markersize: 3.5
+  markeredgewidth: 0.0

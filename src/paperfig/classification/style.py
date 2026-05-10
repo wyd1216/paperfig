@@ -29,7 +29,7 @@ _WIDTH_MM = {"single": 85.0, "1_5": 115.0, "double": 174.0}
 
 def figsize_inches(style: "DictConfig", width: str | None = None) -> tuple[float, float]:
     """Figure size in inches for the requested journal column width."""
-    width_key = width or str(style.figure.get("default_width", "single"))
+    width_key = str(width) if width is not None else str(style.figure.get("default_width", "single"))
     width_mm = float(_WIDTH_MM.get(width_key, _WIDTH_MM["single"]))
     aspect = float(style.figure.get("aspect_ratio", 0.75))
     w = width_mm / _MM_PER_INCH

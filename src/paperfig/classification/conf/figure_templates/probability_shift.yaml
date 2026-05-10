@@ -1,0 +1,20 @@
+# Default plot params for paired positive-class probability shifts.
+type: probability_shift
+
+plot:
+  group_col: model_name
+  pair_id_col: null
+  group_order: null
+  positive_class: null
+  classes: null
+  threshold: 0.5
+  show_threshold: true
+  figure_width: "double"
+  figure_height: null
+  xlabel: "Condition"
+  ylabel: "Unstable probability"
+  line_alpha: 0.14
+  label_fontsize: 7.0
+  title_fontsize: 7.5
+  max_lines_per_class: null
+  line_sample_random_state: 0

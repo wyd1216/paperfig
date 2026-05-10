@@ -1,0 +1,49 @@
+id: supp_grouped_confusion_matrices_test
+type: grouped_confusion_matrices
+template: grouped_confusion_matrices
+enabled: true
+
+title: "Grouped confusion matrices across IQE stages (test split)"
+caption: "Row-normalized confusion matrices for stable-versus-unstable plaque classification across P0-P3. Cells show row percentage and count/row denominator."
+
+filter:
+  split: test
+
+output: { name: supp_grouped_confusion_matrices_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Supplementary Classification Diagnostics"
+
+plot:
+  group_col: model_name
+  group_order:
+    - "P0 ROI-only"
+    - "P1 ROI + AAR"
+    - "P2 ROI + AAR + NORM"
+    - "P3 Full IQE"
+  normalize: "true"
+  n_cols: 4
+  figure_width: "double"
+  figure_height: 2.1
+  cell_fontsize: 5.5
+  tick_fontsize: 5.8
+  label_fontsize: 5.8
+  global_label_fontsize: 6.2
+  title_fontsize: 7.0
+  percent_decimals: 0
+  group_title_map:
+    "P0 ROI-only": "P0 ROI-only"
+    "P1 ROI + AAR": "P1 + AAR"
+    "P2 ROI + AAR + NORM": "P2 + NORM"
+    "P3 Full IQE": "P3 Full IQE"
+  xlabel: ""
+  ylabel: ""
+  global_xlabel: "Predicted label"
+  global_ylabel: "True label"
+  global_xlabel_y: 0.085
+  global_ylabel_x: 0.022
+  layout_bottom: 0.13
+  layout_left: 0.055
+  vmax: 1.08

@@ -1,0 +1,33 @@
+# Default plot params for grouped confusion-matrix panels.
+type: grouped_confusion_matrices
+
+plot:
+  group_col: model_name
+  group_order: null
+  normalize: "true"
+  n_cols: 4
+  figure_width: "double"
+  figure_height: null
+  cmap: "Blues"
+  annot: true
+  show_raw_counts: true
+  show_colorbar: false
+  class_name_case: "title"
+  xlabel: "Predicted label"
+  ylabel: "True label"
+  cell_fontsize: 6.0
+  tick_fontsize: 6.0
+  label_fontsize: 6.0
+  global_label_fontsize: 6.0
+  title_fontsize: 7.0
+  percent_decimals: 1
+  group_title_map: null
+  global_xlabel: ""
+  global_ylabel: ""
+  global_xlabel_y: 0.06
+  global_ylabel_x: 0.02
+  layout_bottom: null
+  layout_left: null
+  separator_linewidth: 0.8
+  vmin: 0.0
+  vmax: 1.0

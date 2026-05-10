@@ -1,0 +1,33 @@
+type: case_gradcam_panel
+
+plot:
+  case_col: case_key
+  step_col: step
+  image_col: gradcam_unstable_file_abs
+  probability_col: prob_1
+  correct_col: correct
+  true_class_col: true_class_name
+  case_label_col: case_display_label
+  case_role_col: case_role
+  image_root: null
+  context_columns: null
+  case_order: null
+  step_order: null
+  step_title_map: {}
+  target: unstable
+  figure_width: double
+  figure_height: null
+  layout_left: 0.18
+  layout_right: 0.99
+  layout_top: 0.94
+  layout_bottom: 0.035
+  wspace: 0.04
+  hspace: 0.16
+  row_label_x: 0.02
+  header_fontsize: 7.0
+  row_label_fontsize: 6.2
+  cell_fontsize: 5.6
+  annotation_alpha: 0.82
+  spine_linewidth: 1.0
+  context_spine_color: "#8C8C8C"
+  missing_facecolor: "#F5F5F5"

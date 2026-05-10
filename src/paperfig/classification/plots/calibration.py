@@ -31,6 +31,13 @@ if TYPE_CHECKING:
     from paperfig.classification.metadata import ClassificationMetadata
 
 
+def _short_condition(label: str) -> str:
+    parts = str(label).split()
+    if parts and parts[0].startswith("P") and parts[0][1:].isdigit():
+        return parts[0]
+    return str(label)
+
+
 @register("calibration")
 def plot_calibration(
     df: "pd.DataFrame",
@@ -46,13 +53,30 @@ def plot_calibration(
     strategy = str(plot_cfg.get("strategy", "quantile"))
     show_brier = bool(plot_cfg.get("show_brier", True))
     legend_loc = str(plot_cfg.get("legend_loc", "upper left"))
+    legend_mode = str(plot_cfg.get("legend_mode", "inside"))
+    legend_ncol = int(plot_cfg.get("legend_ncol", 1))
+    legend_fontsize = plot_cfg.get("legend_fontsize")
+    legend_label_form = str(plot_cfg.get("legend_label_form", "full"))
+    legend_frame = plot_cfg.get("legend_frame")
+    legend_frame_alpha = float(plot_cfg.get("legend_frame_alpha", 0.9))
+    legend_handlelength = float(plot_cfg.get("legend_handlelength", 1.5))
+    legend_borderpad = float(plot_cfg.get("legend_borderpad", 0.35))
+    legend_labelspacing = float(plot_cfg.get("legend_labelspacing", 0.35))
+    legend_markerscale = float(plot_cfg.get("legend_markerscale", 1.0))
     highlight_group = plot_cfg.get("highlight_group")
     color_overrides = plot_cfg.get("color_overrides") or {}
+    figure_width = plot_cfg.get("figure_width")
+    figure_height = plot_cfg.get("figure_height")
+    markersize = float(plot_cfg.get("markersize", 3.5))
+    markeredgewidth = float(plot_cfg.get("markeredgewidth", 0.0))
 
     if ax is None:
-        fig, ax = new_figure(style)
+        fig, ax = new_figure(style, width=figure_width)
     else:
         fig = ax.figure
+    if figure_height is not None:
+        w, _ = fig.get_size_inches()
+        fig.set_size_inches(w, float(figure_height), forward=True)
 
     curves = []
     for label, sub in iter_groups(df, group_col):
@@ -79,12 +103,25 @@ def plot_calibration(
     for c in curves:
         color = color_map.get(c["label"]) or color_map.get("")
         lw = linewidth_for(c["label"], highlight_group)
-        legend = (
-            f"{c['label']}: Brier {c['brier']:.3f}"
-            if show_brier and c["label"]
-            else (f"Brier {c['brier']:.3f}" if show_brier else c["label"])
+        display_label = (
+            _short_condition(c["label"]) if legend_label_form == "short" else c["label"]
         )
-        ax.plot(c["x"], c["y"], "o-", color=color, linewidth=lw, markersize=3.5, label=legend)
+        if show_brier and display_label:
+            legend = f"{display_label}: Brier {c['brier']:.3f}"
+        elif show_brier:
+            legend = f"Brier {c['brier']:.3f}"
+        else:
+            legend = display_label
+        ax.plot(
+            c["x"],
+            c["y"],
+            "o-",
+            color=color,
+            linewidth=lw,
+            markersize=markersize,
+            markeredgewidth=markeredgewidth,
+            label=legend,
+        )
 
     ax.plot([0, 1], [0, 1], **perfect_calibration_kwargs())
     ax.set_xlim(0.0, 1.0)
@@ -93,7 +130,42 @@ def plot_calibration(
     ax.set_ylabel(str(plot_cfg.get("ylabel", "Fraction of positives")))
     ax.set_aspect("equal", adjustable="box")
     if curves:
-        ax.legend(loc=legend_loc)
+        if legend_frame is None:
+            frameon = legend_mode not in ("outside_right", "outside_top", "none")
+        else:
+            frameon = bool(legend_frame)
+        legend_kwargs = {
+            "loc": legend_loc,
+            "ncol": legend_ncol,
+            "fontsize": float(legend_fontsize) if legend_fontsize is not None else None,
+            "frameon": frameon,
+            "handlelength": legend_handlelength,
+            "borderpad": legend_borderpad,
+            "labelspacing": legend_labelspacing,
+            "markerscale": legend_markerscale,
+        }
+        legend_kwargs = {k: v for k, v in legend_kwargs.items() if v is not None}
+        if legend_mode == "outside_right":
+            legend = ax.legend(
+                bbox_to_anchor=(1.02, 0.5),
+                loc="center left",
+                **{k: v for k, v in legend_kwargs.items() if k != "loc"},
+            )
+        elif legend_mode == "outside_top":
+            legend = ax.legend(
+                bbox_to_anchor=(0.5, 1.18),
+                loc="lower center",
+                **{k: v for k, v in legend_kwargs.items() if k != "loc"},
+            )
+        elif legend_mode != "none":
+            legend = ax.legend(**legend_kwargs)
+        else:
+            legend = None
+        if legend is not None and frameon:
+            legend.get_frame().set_facecolor("white")
+            legend.get_frame().set_alpha(legend_frame_alpha)
+            legend.get_frame().set_edgecolor("#DDDDDD")
+            legend.get_frame().set_linewidth(0.4)
 
     metrics = {
         "positive_class": pos_idx,

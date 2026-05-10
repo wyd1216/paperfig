@@ -89,10 +89,11 @@ def _format_cell(
     normalize: str | None,
     show_counts: bool,
     denominator: int,
+    percent_decimals: int,
 ) -> str:
     if normalize is None:
         return f"{int(raw_count)}"
-    pct = f"{value_norm * 100:.1f}%"
+    pct = f"{value_norm * 100:.{percent_decimals}f}%"
     return f"{pct}\n{int(raw_count)}/{int(denominator)}" if show_counts else pct
 
 
@@ -121,6 +122,7 @@ def _draw_confusion_matrix_from_counts(
     separator_linewidth: float,
     vmin: float,
     vmax: float,
+    percent_decimals: int,
 ) -> tuple[np.ndarray, np.ndarray]:
     import matplotlib.pyplot as plt
     from matplotlib import colors as mcolors
@@ -184,6 +186,7 @@ def _draw_confusion_matrix_from_counts(
                     normalize=normalize,
                     show_counts=show_counts,
                     denominator=denominator,
+                    percent_decimals=percent_decimals,
                 )
                 color = (
                     _annotation_color(cmap_obj, norm, value, dark="#111111", light="white")
@@ -243,6 +246,7 @@ def plot_row_normalized_confusion_matrix(
         separator_linewidth=separator_linewidth,
         vmin=0.0,
         vmax=1.0,
+        percent_decimals=1,
     )
     return fig, ax, cm
 
@@ -277,6 +281,7 @@ def plot_confusion_matrix(
     separator_linewidth = float(plot_cfg.get("separator_linewidth", 1.0))
     vmin = float(plot_cfg.get("vmin", 0.0))
     vmax = float(plot_cfg.get("vmax", 1.0))
+    percent_decimals = int(plot_cfg.get("percent_decimals", 1))
 
     cm_raw = confusion_matrix(
         df["y_true"].to_numpy(dtype=int),
@@ -310,6 +315,7 @@ def plot_confusion_matrix(
         separator_linewidth=separator_linewidth,
         vmin=vmin,
         vmax=vmax,
+        percent_decimals=percent_decimals,
     )
 
     metrics = {

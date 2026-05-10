@@ -1,0 +1,22 @@
+# Default plot params for paired ROC AUC-delta forest plots.
+type: paired_auc_delta_forest
+
+plot:
+  group_col: model_name
+  pair_id_col: null
+  positive_class: null
+  include_consecutive: true
+  include_last_vs_first: true
+  comparisons: null
+  ci_n_bootstrap: 10000
+  ci_level: 0.95
+  ci_random_state: 0
+  figure_width: "1_5"
+  figure_height: null
+  xlabel: "Change in AUC"
+  tick_step: 0.05
+  point_color: null
+  ci_color: null
+  show_values: true
+  value_axis_extension: 0.04
+  value_fmt: "{delta:+.3f} [{lo:+.3f}, {hi:+.3f}]"

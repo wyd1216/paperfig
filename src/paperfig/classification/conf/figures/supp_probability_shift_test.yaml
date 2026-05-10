@@ -1,0 +1,36 @@
+id: supp_probability_shift_test
+type: probability_shift
+template: probability_shift
+enabled: true
+
+title: "Paired unstable-probability shifts across IQE stages (test split)"
+caption: "Paired positive-class probability shifts across P0-P3, stratified by ground-truth class. Thin lines connect the same image across preprocessing stages; boxes summarize stage-wise distributions and orange markers show means."
+
+filter:
+  split: test
+
+output: { name: supp_probability_shift_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Supplementary Classification Diagnostics"
+
+plot:
+  group_col: model_name
+  pair_id_col: image_id
+  group_order:
+    - "P0 ROI-only"
+    - "P1 ROI + AAR"
+    - "P2 ROI + AAR + NORM"
+    - "P3 Full IQE"
+  positive_class: 1
+  classes: [0, 1]
+  threshold: 0.5
+  show_threshold: true
+  figure_width: "double"
+  figure_height: 2.35
+  line_alpha: 0.12
+  label_fontsize: 7.0
+  title_fontsize: 7.5
+  max_lines_per_class: null

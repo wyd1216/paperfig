@@ -18,3 +18,5 @@ outputs/
 # Quarto build
 docs/_book/
 docs/.quarto/
+
+tmp/

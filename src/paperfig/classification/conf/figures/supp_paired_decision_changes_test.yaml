@@ -1,0 +1,37 @@
+id: supp_paired_decision_changes_test
+type: paired_decision_changes
+template: paired_decision_changes
+enabled: true
+
+title: "Paired decision changes across IQE stages (test split)"
+caption: "Paired test-set decision changes between IQE stages. Green-outlined cells denote incorrect-to-correct rescue; orange-outlined cells denote correct-to-incorrect loss."
+
+filter:
+  split: test
+
+output: { name: supp_paired_decision_changes_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Supplementary Classification Diagnostics"
+
+plot:
+  group_col: model_name
+  pair_id_col: image_id
+  group_order:
+    - "P0 ROI-only"
+    - "P1 ROI + AAR"
+    - "P2 ROI + AAR + NORM"
+    - "P3 Full IQE"
+  include_consecutive: true
+  include_last_vs_first: true
+  n_cols: 4
+  figure_width: "double"
+  figure_height: 1.85
+  cell_fontsize: 5.9
+  tick_fontsize: 5.7
+  label_fontsize: 5.8
+  title_fontsize: 7.0
+  x_axis_label: ""
+  y_axis_label: ""

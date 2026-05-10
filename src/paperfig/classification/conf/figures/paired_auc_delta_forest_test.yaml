@@ -1,0 +1,29 @@
+id: paired_auc_delta_forest_test
+type: paired_auc_delta_forest
+template: paired_auc_delta_forest
+enabled: true
+
+title: "Paired AUC delta across groups (test split)"
+caption: "Paired ROC AUC differences on the test split. Confidence intervals are estimated with stratified paired bootstrap over shared sample IDs."
+
+filter:
+  split: test
+
+output: { name: paired_auc_delta_forest_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Test Performance"
+
+plot:
+  group_col: model_name
+  pair_id_col: image_id
+  include_consecutive: true
+  include_last_vs_first: true
+  ci_n_bootstrap: 10000
+  ci_level: 0.95
+  ci_random_state: 20260509
+  figure_width: "1_5"
+  figure_height: 2.2
+  xlabel: "Change in AUC"

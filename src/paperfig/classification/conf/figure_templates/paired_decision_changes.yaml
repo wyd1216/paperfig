@@ -1,0 +1,20 @@
+# Default plot params for paired decision-change matrices.
+type: paired_decision_changes
+
+plot:
+  group_col: model_name
+  pair_id_col: null
+  group_order: null
+  include_consecutive: true
+  include_last_vs_first: true
+  comparisons: null
+  n_cols: 4
+  figure_width: "double"
+  figure_height: null
+  cmap: "Greys"
+  cell_fontsize: 6.5
+  tick_fontsize: 6.0
+  label_fontsize: 6.0
+  title_fontsize: 7.0
+  x_axis_label: "Candidate"
+  y_axis_label: "Baseline"

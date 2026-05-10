@@ -11,6 +11,7 @@ plot:
   cell_fontsize: null
   tick_fontsize: null
   separator_linewidth: 0.0
+  percent_decimals: 1
   vmin: 0.0
   vmax: 1.0
   xlabel: "Predicted label"

@@ -77,6 +77,20 @@ def _full_label(name: str, auc_value: float, ci: tuple[float, float] | None) -> 
     return base
 
 
+def _auc_label(
+    name: str,
+    auc_value: float,
+    ci: tuple[float, float] | None,
+    *,
+    include_ci: bool = False,
+) -> str:
+    """Compact legend label for multi-curve publication ROC panels."""
+    base = f"{name}, AUC {auc_value:.3f}" if name else f"AUC {auc_value:.3f}"
+    if include_ci and ci is not None:
+        return f"{base} [95% CI {ci[0]:.3f}\u2013{ci[1]:.3f}]"
+    return base
+
+
 def _resolve_legend_mode(
     mode: str,
     n_curves: int,
@@ -86,11 +100,12 @@ def _resolve_legend_mode(
 ) -> tuple[str, str]:
     """Return ``(placement, label_form)``.
 
-    placement ∈ {"inside", "outside", "none"}; label_form ∈ {"full", "short"}.
+    placement ∈ {"inside", "outside", "none"};
+    label_form ∈ {"full", "short", "auc", "auc_ci"}.
     Auto rules:
       - 1 curve         : full inside
       - 2–3 curves      : full inside
-      - 4–5 curves      : full outside
+      - 4–5 curves      : compact AUC labels inside
       - 6+ curves       : short inside (rely on report.md for full metrics)
     """
     mode = (mode or "auto").lower()
@@ -109,7 +124,7 @@ def _resolve_legend_mode(
             return ("outside", "full")
         return ("inside", "full")
     if n_curves <= 5:
-        return ("outside", "full")
+        return ("inside", "auc")
     return ("inside", "short")
 
 
@@ -121,6 +136,23 @@ def _legend_bbox(value) -> tuple[float, ...] | None:
         if not stripped or stripped.lower() == "null":
             return None
     return tuple(float(v) for v in value)
+
+
+def _sort_curves(
+    curves: list[dict],
+    *,
+    curve_order,
+    sort_by_auc: bool,
+) -> list[dict]:
+    if curve_order:
+        order = {str(name): i for i, name in enumerate(curve_order)}
+        return sorted(
+            curves,
+            key=lambda c: (order.get(str(c["label"]), len(order)), str(c["label"])),
+        )
+    if sort_by_auc:
+        return sorted(curves, key=lambda c: c["auc"], reverse=True)
+    return curves
 
 
 @register("roc")
@@ -153,9 +185,18 @@ def plot_roc(
     ylabel: str = str(plot_cfg.get("ylabel", "Sensitivity"))
     highlight_group = plot_cfg.get("highlight_group")
     color_overrides = plot_cfg.get("color_overrides") or {}
+    curve_order = plot_cfg.get("curve_order")
+    legend_title = plot_cfg.get("legend_title")
+    legend_frame = plot_cfg.get("legend_frame")
+    legend_frame_alpha: float = float(plot_cfg.get("legend_frame_alpha", 0.9))
+    legend_handlelength: float = float(plot_cfg.get("legend_handlelength", 1.5))
+    legend_borderpad: float = float(plot_cfg.get("legend_borderpad", 0.35))
+    legend_labelspacing: float = float(plot_cfg.get("legend_labelspacing", 0.35))
+    figure_width = plot_cfg.get("figure_width")
+    tight_layout: bool = bool(plot_cfg.get("tight_layout", True))
 
     if ax is None:
-        fig, ax = new_figure(style)
+        fig, ax = new_figure(style, width=figure_width)
     else:
         fig = ax.figure
 
@@ -185,8 +226,7 @@ def plot_roc(
 
     # 2) sort & cap
     plotted = [c for c in curves if not c["skipped"]]
-    if sort_by_auc:
-        plotted.sort(key=lambda c: c["auc"], reverse=True)
+    plotted = _sort_curves(plotted, curve_order=curve_order, sort_by_auc=sort_by_auc)
     if max_curves and len(plotted) > max_curves:
         plotted = plotted[:max_curves]
     if len(plotted) > 6:
@@ -198,6 +238,8 @@ def plot_roc(
     for c in plotted:
         c["short_label"] = _short_label(c["label"])
         c["full_label"] = _full_label(c["label"], c["auc"], c["ci"])
+        c["auc_label"] = _auc_label(c["label"], c["auc"], c["ci"], include_ci=False)
+        c["auc_ci_label"] = _auc_label(c["label"], c["auc"], c["ci"], include_ci=True)
 
     # 3) decide legend handling. Long AUC/CI labels are moved outside so they
     # do not spill beyond the plotting axes.
@@ -207,7 +249,7 @@ def plot_roc(
         full_labels=[c["full_label"] for c in plotted],
         max_inside_chars=legend_label_max_chars,
     )
-    if legend_label_form_override in ("full", "short"):
+    if legend_label_form_override in ("full", "short", "auc", "auc_ci"):
         label_form = str(legend_label_form_override)
 
     # 4) colors
@@ -221,7 +263,14 @@ def plot_roc(
     for c in plotted:
         color = color_map.get(c["label"]) or color_map.get("")
         lw = linewidth_for(c["label"], highlight_group)
-        legend_text = c["full_label"] if label_form == "full" else c["short_label"]
+        if label_form == "full":
+            legend_text = c["full_label"]
+        elif label_form == "auc":
+            legend_text = c["auc_label"]
+        elif label_form == "auc_ci":
+            legend_text = c["auc_ci_label"]
+        else:
+            legend_text = c["short_label"]
         ax.plot(c["fpr"], c["tpr"], color=color, linewidth=lw, label=legend_text)
 
     if show_chance_line:
@@ -232,11 +281,25 @@ def plot_roc(
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_aspect("equal", adjustable="box")
+    ax.set_xticks(np.linspace(0.0, 1.0, 6))
+    ax.set_yticks(np.linspace(0.0, 1.0, 6))
 
     if plotted and placement != "none":
-        legend_kwargs: dict = {"frameon": False}
+        if legend_frame is None:
+            frameon = placement == "inside"
+        else:
+            frameon = bool(legend_frame)
+        legend_kwargs: dict = {
+            "frameon": frameon,
+            "handlelength": legend_handlelength,
+            "borderpad": legend_borderpad,
+            "labelspacing": legend_labelspacing,
+        }
+        if legend_title:
+            legend_kwargs["title"] = str(legend_title)
         if legend_fontsize is not None:
             legend_kwargs["fontsize"] = legend_fontsize
+            legend_kwargs["title_fontsize"] = legend_fontsize
         if placement == "outside":
             position = legend_outside_position.lower()
             if legend_bbox_to_anchor is not None:
@@ -253,10 +316,17 @@ def plot_roc(
                 bbox = (0.5, 1.02)
             if legend_ncol is not None:
                 legend_kwargs["ncol"] = int(legend_ncol)
-            ax.legend(loc=loc, bbox_to_anchor=bbox, borderaxespad=0.0, **legend_kwargs)
-            fig.tight_layout()
+            legend = ax.legend(loc=loc, bbox_to_anchor=bbox, borderaxespad=0.0, **legend_kwargs)
         else:
-            ax.legend(loc=legend_loc, **legend_kwargs)
+            legend = ax.legend(loc=legend_loc, **legend_kwargs)
+        if frameon:
+            legend.get_frame().set_facecolor("white")
+            legend.get_frame().set_alpha(legend_frame_alpha)
+            legend.get_frame().set_edgecolor("#DDDDDD")
+            legend.get_frame().set_linewidth(0.4)
+
+    if tight_layout:
+        fig.tight_layout(pad=0.2)
 
     metrics = {
         "positive_class": pos_idx,
@@ -270,6 +340,8 @@ def plot_roc(
                 "label": c["label"],
                 "short_label": c["short_label"],
                 "full_label": c["full_label"],
+                "auc_label": c["auc_label"],
+                "auc_ci_label": c["auc_ci_label"],
                 "auc": c["auc"],
                 "ci": list(c["ci"]) if c["ci"] else None,
             }

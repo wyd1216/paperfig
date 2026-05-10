@@ -1,0 +1,38 @@
+id: supp_calibration_models_test
+type: calibration
+template: calibration
+enabled: true
+
+title: "Calibration curves across IQE stages (test split)"
+caption: "Reliability diagrams for unstable-plaque probability across P0-P3. The diagonal dashed line marks perfect calibration; legend reports Brier score."
+
+filter:
+  split: test
+
+output: { name: supp_calibration_models_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Supplementary Classification Diagnostics"
+
+plot:
+  group_col: model_name
+  positive_class: 1
+  n_bins: 8
+  strategy: quantile
+  show_brier: true
+  highlight_group: "P3 Full IQE"
+  legend_loc: "lower right"
+  legend_mode: "inside"
+  legend_ncol: 1
+  legend_fontsize: 5.6
+  legend_label_form: "short"
+  legend_frame: true
+  legend_frame_alpha: 0.84
+  legend_handlelength: 0.9
+  legend_borderpad: 0.25
+  legend_labelspacing: 0.24
+  legend_markerscale: 0.75
+  figure_width: "1_5"
+  markersize: 2.2

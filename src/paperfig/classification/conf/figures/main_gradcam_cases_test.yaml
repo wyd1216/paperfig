@@ -1,0 +1,61 @@
+id: main_gradcam_cases_test
+type: case_gradcam_panel
+template: case_gradcam_panel
+enabled: true
+
+title: "Representative IQE classification cases with input images and unstable-class Grad-CAM"
+caption: "Representative stable-versus-unstable classification cases across P0-P3. Input columns show P0 and P3 model-input images without heatmap overlay. CAM columns show unstable-class Grad-CAM, unstable probability and whether the locked-threshold prediction was correct."
+
+filter:
+  figure_role: main_gradcam
+
+output: { name: main_gradcam_cases_iqe }
+
+report:
+  include: true
+  preview_format: png
+  section: "Main Classification Visual Cases"
+
+requires:
+  columns:
+    - case_key
+    - step
+    - model_input_display_file_abs
+    - gradcam_unstable_file_abs
+    - prob_1
+    - correct
+
+plot:
+  case_order:
+    - "auto_corrected_improving_test__unstable__1_107993_fengyongzhen_1"
+    - "auto_improving_test__stable__1_055931_renyuzhen_2"
+    - "stable__131495_shipeifang_1"
+    - "auto_corrected_improving_test__stable__1_102099_huangguoshan_2"
+  step_order: [P0, P1, P2, P3]
+  context_columns:
+    - title: "P0 input"
+      image_col: model_input_display_file_abs
+      step: P0
+    - title: "P3 input"
+      image_col: model_input_display_file_abs
+      step: P3
+  step_title_map:
+    P0: "P0 CAM"
+    P1: "P1 CAM"
+    P2: "P2 CAM"
+    P3: "P3 CAM"
+  figure_width: double
+  figure_height: 6.15
+  layout_left: 0.145
+  layout_right: 0.995
+  layout_top: 0.94
+  layout_bottom: 0.03
+  wspace: 0.04
+  hspace: 0.13
+  row_label_x: 0.014
+  header_fontsize: 6.5
+  row_label_fontsize: 5.8
+  cell_fontsize: 4.8
+  annotation_alpha: 0.84
+  spine_linewidth: 0.85
+  context_spine_color: "#7A7A7A"

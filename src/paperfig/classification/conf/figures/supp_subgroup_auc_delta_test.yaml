@@ -1,0 +1,47 @@
+id: supp_subgroup_auc_delta_test
+type: subgroup_auc_delta_forest
+template: subgroup_auc_delta_forest
+enabled: true
+
+title: "Clinical source subgroup AUC delta (test split)"
+caption: "Paired AUROC differences for P3 Full IQE versus P0 ROI-only, stratified by clinical-source subgroup matched from PID-bearing image IDs and clinical metadata. Confidence intervals are estimated with stratified paired bootstrap over shared test image IDs."
+
+filter:
+  split: test
+
+output: { name: supp_subgroup_auc_delta_test }
+
+report:
+  include: true
+  preview_format: png
+  section: "Supplementary Classification Subgroup Analysis"
+
+requires:
+  columns:
+    - model_name
+    - image_id
+    - y_true
+    - prob_1
+    - clinical_source_group
+
+plot:
+  group_col: model_name
+  subgroup_col: clinical_source_group
+  pair_id_col: image_id
+  baseline: "P0 ROI-only"
+  candidate: "P3 Full IQE"
+  positive_class: 1
+  subgroup_order:
+    - "bayuan"
+    - "xinhua"
+  subgroup_label_map:
+    bayuan: "Bayuan"
+    xinhua: "Xinhua"
+  ci_n_bootstrap: 10000
+  ci_level: 0.95
+  ci_random_state: 20260509
+  figure_width: "double"
+  figure_height: 1.55
+  xlabel: "P3 - P0 AUC"
+  tick_step: 0.10
+  value_axis_extension: 0.09
